@@ -84,7 +84,7 @@ For anyone who wants to change the toolchain. How to use it is in [MANUAL.md](MA
 | `amos_indent.py` | Indents the source |
 | `amos_screen.py`, `dos_screen.py` | Read the text on the screen of AMOS and of the Amiga |
 | `uaecmd.s`, `pause.s`, `cd.s` | Sources of small Amiga programs that are inside `winuae.py` and `workbench.py` |
-| `DEVELOPMENT.md` | For changing the toolchain: how it works, what is tested, and ideas |
+| `DEVELOPMENT.md` | For changing the toolchain: how it works and what is tested |
 | `AGENTS.md`, `CLAUDE.md` | Rules for AI assistants |
 | `LICENSE` | The licence |
 
@@ -110,10 +110,3 @@ On a real Amiga (ACA500plus): the LHA archive on Workbench 3.2.
 - the floppy, hard disk and memory card images on a real Amiga;
 - the hard disk image in FS-UAE;
 - Tests from Workbench 3.5 and 3.9, and from a disk with a partition table (RDB).
-
-## Ideas
-
-- Notice a program that hangs, and an Amiga that starts again by itself during a Test.
-- Move the mouse in a Test.
-- A step that waits until the picture changes.
-- Test on a real Amiga, over a network or a serial cable.
