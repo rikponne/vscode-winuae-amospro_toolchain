@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>AMOS control page</title>
+<style>
+:root { --size: 14px; color-scheme: light dark;                  /* VS Code asks for its own with ?theme= */
+  --back: light-dark(#f6f7f9, #16191d); --card: light-dark(#fff, #1f2329); --field: light-dark(#fff, #16191d);
+  --text: light-dark(#1d2127, #e4e7eb); --soft: light-dark(#5d6673, #a0a9b5); --line: light-dark(#d9dde3, #363c45);
+  --main: light-dark(#1f5fbf, #2f6fd0); --on-main: #fff;
+  --good: light-dark(#1a7f37, #5fd17a); --bad: light-dark(#c62828, #ff8a80); --look: light-dark(#8f5b00, #ffc266) }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; font: var(--size)/1.4 "Segoe UI", sans-serif; color: var(--text); background: var(--back) }
+header, main { max-width: 1180px; margin: 0 auto; padding: 0 14px }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 2px 20px; padding-top: 6px; border-bottom: 1px solid var(--line) }
+header > div { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding-bottom: 5px; min-width: 0 } header h1 { display: inline }
+h1 { font-size: 1em; margin: 0; overflow-wrap: anywhere } h2 { font-size: 1em; margin: 0 0 6px } h3 { font-size: 1em; margin: 0 }
+small, .soft { color: var(--soft); font-size: .9em }
+nav button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 5px 12px; font-size: 1.1em }
+nav button[aria-selected=true] { border-color: var(--main); font-weight: 600 }
+main { padding-top: 10px; padding-bottom: 40px }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; margin-bottom: 10px }
+.actions .action + .action, .actions .job + .action { margin-top: 9px } .actions > p { margin: 9px 0 0 }
+.action { display: grid; grid-template-columns: 195px minmax(0, 1fr); gap: 2px 12px; align-items: center; padding: 2px 0 } .action > button, .action > span > button { width: 100% }
+#box-run > .action { align-items: start } #box-run small { line-height: 1.35 } #box-run .row + small { display: block; margin-top: 3px }
+@media (max-width: 720px) { .action { grid-template-columns: 150px minmax(0, 1fr) } }
+@media (max-width: 420px) { .action { grid-template-columns: minmax(0, 1fr) } }
+.table { display: grid; column-gap: 12px } .table > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; padding: 2px 0; border-top: 1px solid var(--line) }
+.table > div > * { min-width: 0 } .table b { overflow-wrap: anywhere } .table button { padding: 1px 8px } .table input[type=number] { width: 46px; padding: 1px 4px } .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.table input[type=checkbox] { width: 14px; height: 14px; margin: 0 } .table .state small { font-weight: normal } #playing { margin: 0 }
+.tests { grid-template-columns: minmax(80px, auto) minmax(80px, 1fr) minmax(115px, max-content) repeat(2, max-content) minmax(48px, max-content) } .table > .none { display: block }
+#runs { grid-template-columns: 14px minmax(50px, max-content) max-content minmax(60px, max-content) minmax(0, 1fr) repeat(3, max-content); margin: 6px 0 } .right { margin-left: auto }
+@media (max-width: 640px) { .tests { display: block } .tests > div { display: flex; flex-wrap: wrap; gap: 3px 10px } .tests .on { flex: 1 1 60px } .wide-only { display: none }
+  #runs { grid-template-columns: 14px minmax(50px, max-content) max-content minmax(0, 1fr) max-content; } #runs > div > :nth-child(4), #runs > div > :nth-child(6), #runs > div > :nth-child(8) { display: none } }
+.on { overflow-wrap: anywhere } .job { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px } .job .title { margin: 0 }
+.tight > div { padding: 3px 0; gap: 3px 8px } .tight .name { flex: 0 1 100px; min-width: 0; overflow-wrap: anywhere; font-weight: 600 } .tight .on { flex: 1 1 90px; min-width: 0 }
+.tight input[type=number] { width: 50px } .tight button { padding: 2px 9px } .tight .open { display: block; padding: 3px 0 10px 10px; border-left: 2px solid var(--main) }
+h3 { margin: 14px 0 3px } h4 { font-size: 1em; font-weight: 600; margin: 10px 0 2px } #tests-section h3 { margin-top: 18px }
+#fields h3:not(:first-child), #fields details.more { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 9px } #fields h3 { margin-bottom: 5px } #fields h4 { margin-top: 18px } #fields p + p { margin-top: 6px } summary { cursor: pointer }
+.profile { display: grid; grid-template-columns: 24px minmax(0, 1fr); padding: 6px 0; border-top: 1px solid var(--line) } .profile b { overflow-wrap: anywhere }
+.profile input { width: 14px; height: 14px; margin: 2px 0 0 }
+.steps { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 1.5fr); gap: 16px } @media (max-width: 620px) { .steps { grid-template-columns: minmax(0, 1fr) } }
+.steps textarea { min-height: 230px } .steps table { border-collapse: collapse; font-size: .9em; width: 100% } .steps td { padding: 1px 8px 1px 0; vertical-align: top } .steps h4 { margin: 8px 0 2px; font-size: .9em }
+.steps td button { font: .95em Consolas, monospace; border: 0; padding: 1px 0; text-align: left; text-decoration: underline dotted } .steps ul { margin: 6px 0; padding-left: 18px }
+#source { overflow-wrap: anywhere }
+.row { display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center } .row + .row, .row + p { margin-top: 7px }
+button, select, input, textarea { font: inherit; color: inherit }
+button { background: transparent; border: 1px solid var(--line); border-radius: 3px; padding: 3px 10px; cursor: pointer }
+button:hover:not(:disabled) { border-color: var(--main) } button:disabled { opacity: .45; cursor: default }
+button.main { background: var(--main); color: var(--on-main); border-color: var(--main) }
+button.stop { color: var(--bad); border-color: var(--bad) }
+:focus-visible { outline: 2px solid var(--main); outline-offset: 2px }
+select, input:not([type=checkbox]), textarea { background: var(--field); border: 1px solid var(--line); border-radius: 3px; padding: 3px 6px }
+select, label:has(> select) { max-width: 100% }
+p { margin: 4px 0 } label { cursor: pointer }
+.good { color: var(--good) } .bad { color: var(--bad) } .look { color: var(--look) } .state { font-weight: 600 }
+pre { font: .9em/1.5 Consolas, monospace; margin: 6px 0 0; padding: 6px 8px; max-height: 300px; overflow: auto; white-space: pre-wrap;
+  overflow-wrap: anywhere; background: var(--back); border: 1px solid var(--line); border-radius: 3px }
+pre button { font: inherit; padding: 0; border: 0; color: var(--bad); text-decoration: underline; text-align: left }
+.list > div { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line) }
+.list > div:first-child { border-top: 0 } .list .wide { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere }
+#problem { border-color: var(--bad) }
+.settings { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px }
+.settings aside { position: sticky; top: 12px; align-self: start; display: flex; flex-direction: column }
+.settings aside button { text-align: left; border: 0; border-left: 3px solid transparent; border-radius: 0 }
+.settings aside button[aria-selected=true] { border-color: var(--main); font-weight: 600 }
+.field { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 1px 14px; padding: 5px 0; align-items: start }
+.field > label { padding-top: 4px; grid-row: 1 / span 2 } .field small { grid-column: 2 }
+.field input:not([type=checkbox]), .field textarea { width: 100% } .field input.short { width: 110px }
+.field .row > select, .field .row > input:not([type=checkbox], .short) { flex: 1 1 170px; width: auto; min-width: 0 } .field button { white-space: nowrap }
+.field textarea { font: .9em/1.5 Consolas, monospace; resize: vertical }
+.field input[type=checkbox] { width: 14px; height: 14px; margin-top: 6px } .ticks input[type=checkbox] { margin: 0; vertical-align: -3px } .ticks { padding-top: 4px }
+#bar { position: sticky; bottom: 0; background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 8px 12px }
+#settings-text { white-space: pre-line } #bar ul { margin: 6px 0 0; padding-left: 20px; max-height: 130px; overflow: auto; overflow-wrap: anywhere }
+dialog { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 4px; max-width: 400px; padding: 14px }
+dialog::backdrop { background: #0008 }
+#help-text { max-width: 860px; line-height: 1.55 } #help-text h1 { font-size: 1.5em; margin: 4px 0 10px } #help-text h2 { font-size: 1.3em; margin: 28px 0 8px; padding-top: 12px; border-top: 1px solid var(--line) }
+#help-text h3 { font-size: 1.12em; margin: 22px 0 6px } #help-text h4 { margin: 16px 0 4px } #help-text p, #help-text ul, #help-text ol { margin: 8px 0 } #help-text li { margin: 4px 0; overflow-wrap: anywhere } #help-text a { color: light-dark(#1f5fbf, #7fb2ff) }
+#help-text .scroll { overflow-x: auto; margin: 8px 0 } #help-text table { border-collapse: collapse } #help-text th, #help-text td { border: 1px solid var(--line); padding: 4px 9px; text-align: left; vertical-align: top } #help-text code { font: .92em Consolas, monospace; background: var(--back); padding: 1px 4px; border-radius: 3px }
+#top { position: sticky; bottom: 10px; float: right; background: var(--card) }
+@media (max-width: 720px) { .settings, .field { grid-template-columns: minmax(0, 1fr) } .field > label { grid-row: auto } .field small { grid-column: 1 }
+  .settings aside { position: static; flex-flow: row wrap } .settings aside button { border-left: 0; border-bottom: 2px solid transparent } }
+</style>
+<header>
+  <nav role="tablist"><button role="tab" data-tab="work">Actions</button><button role="tab" data-tab="results">Results</button><button role="tab" data-tab="settings">Settings</button><button role="tab" data-tab="help">Help</button></nav>
+  <div><div><h1 id="project">AMOS control page</h1> <small id="source"></small></div>
+    <div class="row" id="other" hidden><label><small>Project</small> <select id="projects" aria-label="Project"></select></label><button id="browse-project">Another folder</button></div>
+    <button class="main" id="update" hidden>Update available</button></div>
+</header>
+<main>
+  <section id="box-update" hidden><h2>Update</h2><p id="updated" hidden></p></section>
+  <section id="problem" hidden><p class="state bad" id="problem-text"></p></section>
+  <section id="missing" hidden><h2>Which hardware profile?</h2><p class="soft">The Tests of this project ask for hardware profiles that are not on this PC. Choose which one of yours to use instead. Only this PC remembers that; the project does not change.</p><div id="missing-list"></div></section>
+
+  <div id="work" role="tabpanel">
+    <section class="actions" id="box-run"><h2>Run</h2>
+        <div class="action"><span><button class="main" id="play">&#9654; Run</button><button class="stop" id="stop" hidden>&#9632; Stop</button></span>
+          <div><div class="row"><label id="machine-label">on <select id="machine" aria-label="Hardware profile to run on"></select></label>
+            <label id="record-label"><input type="checkbox" id="record"> Record a video</label><small class="on" id="machine-about"></small></div>
+            <div class="row" id="playing" hidden><button id="shot">Screenshot</button><button id="video"></button></div>
+            <small id="playing-text" hidden></small>
+            <small id="run-text">Compiles your program, puts it on a temporary hard disk image and boots that in WinUAE. You control the program yourself (no scripting). The middle mouse button gives the mouse back to Windows.</small></div></div>
+    </section>
+    <section class="actions" id="box-compile"><h2>Compile and edit</h2>
+        <div class="action"><button class="main" data-start="build">Compile</button><small>Checks your source and makes the program, in <span id="compiled"></span>. Not needed before Run or a Test: they compile by themselves.</small></div>
+        <div class="action"><button class="main" data-start="edit">Open in AMOS</button><small>Opens your program in the AMOS editor. F2 checks it and F1 runs it; an error also shows here. What you save in AMOS goes back into your source file (.asc) on the PC. Quit AMOS when you are done.</small></div>
+        <div class="job" id="job-edit" hidden><div class="row"><b class="title"></b><span class="state"></span><button class="stop">Close AMOS</button></div><pre></pre></div>
+        <div class="action"><button class="main" data-start="indent">Fix indentation</button><small>Indents your source file (.asc) by the rules of AMOS, like Indent (F3) in its editor. Only the spaces in front of the lines change.</small></div>
+        <div class="action" id="compiler-open" hidden><button data-start="close">Close WinUAE</button><small>Compile and Open in AMOS share one WinUAE. It stays open, so that you don't have to wait for the Amiga to start each time. A Test or Run has its own.</small></div>
+        <p class="soft on" id="compiler-about">Compile and Open in AMOS run on <span class="compiler"></span></p>
+    </section>
+    <section id="tests-section"><h2>Tests</h2>
+      <p class="soft">A Test runs your program and controls it for you, with the steps you wrote (scripting). Look at the screenshots too: a program that hangs is not noticed.</p>
+      <div id="box-tests"><h3>Quick Tests</h3><p class="soft">Boot from a temporary hard disk image.</p><div class="table tests" id="tests"></div></div>
+      <h3>Real use tests</h3><p class="soft" id="no-real">Start from Workbench or with WHDLoad, or boot from a finished floppy image. There are none yet. Add one under Settings, Run and Tests.</p>
+      <div id="box-workbench" hidden><h4>Start from Workbench</h4><div class="table tests" id="workbench"></div></div>
+      <div id="box-whdload" hidden><h4>Start with WHDLoad</h4><div class="table tests" id="whdload"></div></div>
+      <div id="box-floppies" hidden><h4>Boot from floppy (.adf)</h4><p class="soft">Nothing is compiled: this tests the floppy image as it is. Only for programs on one floppy.</p><div class="table tests" id="floppies"></div></div>
+    </section>
+    <section class="actions" id="box-release"><h2>Release</h2>
+        <div class="action"><button class="main" data-start="lha">Make LHA archive</button><small>Packs your program drawer with the newest program, with LhA on the Amiga. A user unpacks it on Workbench. It comes in <span class="releases"></span>.</small></div>
+        <div class="action"><button class="main" data-start="adf">Make floppy image (.adf)</button><small>Makes a floppy that starts your program. Only for programs that fit on one floppy (880 KB). The floppy can have its own drawer with packed files: see Settings, Paths, More options. It comes in <span class="releases"></span>.</small></div>
+        <div class="action"><button class="main" data-start="whdload">Make WHDLoad archive (.lha)</button><small>Optional WHDLoad release, <b>experimental</b>: test it on a real Amiga first. WHDLoad puts Workbench aside while your program runs, so Workbench can't get in its way. Users need WHDLoad installed on their system, with Kickstart 3.1. They also need extra Fast RAM; how much depends on the size of your program. It comes in <span class="releases"></span>.</small></div>
+    </section>
+    <section class="actions" id="box-hand"><h2>Disk images</h2>
+        <p class="soft">Run and Tests use a temporary image. The images you make here stay on your PC until you delete them, in <span id="images"></span>. Both have the same files.</p>
+        <div class="action"><button class="main" data-start="card">Make memory card image (.img)</button><small><b>For a real Amiga</b> that starts from a CF or SD card. Write it to the card with Win32 Disk Imager or balenaEtcher; copying the file does not work. <b>This erases everything on the card.</b></small></div>
+        <div class="action"><button class="main" data-start="disk">Make hard disk image (.hdf)</button><small><b>For an emulator</b> (WinUAE, FS-UAE etc.). Boot it, or add it as an additional hard drive next to your Workbench and start the program from there.</small></div>
+    </section>
+    <div class="job" id="job-main" hidden><div class="row"><b class="title"></b><span class="state"></span><button class="stop" hidden>Break off</button><button id="folder" hidden>Open the folder</button></div><pre></pre></div>
+  </div>
+
+  <div id="results" role="tabpanel" hidden>
+    <section><div class="row"><label><input type="checkbox" id="all"> All</label><button id="delete" disabled>Delete selected</button><small id="count"></small></div>
+      <div class="table" id="runs"></div>
+      <p class="soft">Every Run and every Test is kept here, with its screenshots, videos and log files, until you delete it.</p></section>
+  </div>
+
+  <div id="settings" role="tabpanel" hidden>
+    <div class="settings"><aside id="pages" role="tablist" aria-label="Settings"></aside><div><div id="fields"></div>
+      <div id="bar"><div class="row"><button class="main" id="save" title="Saves the changes on all pages, and checks them">Save all settings</button><button id="undo" title="Goes back to what you last saved">Undo all changes</button><button id="check" title="Looks if everything is right, such as whether your files exist. Saves nothing">Check settings</button><span id="settings-text" role="status"></span></div>
+        <ul id="changes"></ul></div></div></div>
+  </div>
+
+  <div id="help" role="tabpanel" hidden><div class="row" style="margin-bottom:10px"><button id="manual">Manual</button><button id="about">About</button></div><section id="help-text"></section><button id="top">Back to top</button></div>
+</main>
+<dialog id="ask"><p id="question"></p><pre id="notes" style="margin-bottom:10px" hidden></pre><div class="row"><button class="main" id="yes"></button><button id="no"></button></div></dialog>
+
+<script>
+const theme = new URLSearchParams(location.search).get('theme'), inside = parent !== window   // in a tab of VS Code
+if (['light', 'dark'].includes(theme)) { const style = document.documentElement.style; style.colorScheme = theme; style.setProperty('--size', '13px') }   // the size of VS Code's own text
+const $ = id => document.getElementById(id)
+const make = (tag, more = {}, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e }
+const words = { good: 'No errors found', failed: 'Failed', look: 'Look at this' }
+const marks = { good: '✓', failed: '✗ Failed', look: '! Look' }
+const kind = { good: 'good', failed: 'bad', look: 'look' }
+let state = null, chosen = new Set(), lost = 0
+
+async function ask(place, data) {
+  const answer = await fetch(place, data === undefined ? {} : { method: 'POST', body: JSON.stringify(data) })
+  const result = await answer.json()
+  if (!answer.ok) throw new Error(result.error)
+  return result
+}
+function problem(text) {
+  const fresh = text && $('problem-text').textContent !== text
+  $('problem').hidden = !text; $('problem-text').textContent = text || ''
+  if (fresh) $('problem').scrollIntoView({ block: 'nearest' })
+}
+let said = ''                                      // a message of a button; it stays until the next button
+async function act(place, data) {
+  said = ''
+  let answer
+  try { answer = await ask(place, data) } catch (e) { said = e.message }
+  if (answer?.number && ['play', 'stop', 'test'].includes(data.name)) mine = { number: answer.number, play: data.name === 'play' }
+  await look()
+}
+let mine = null                                    // what a button of this page started: its report opens by itself
+// In VS Code the extension first saves what this button uses, and answers with the names. A browser cannot do that.
+let answered = null
+addEventListener('message', e => { if (e.source === parent && Array.isArray(e.data?.saved)) answered?.(e.data) })
+function saveFirst(name, test) {
+  if (!inside) return undefined
+  return new Promise((done, fail) => {
+    const timer = setTimeout(done, 3000)           // an older extension does not answer
+    answered = ({ saved, error }) => { clearTimeout(timer); error ? fail(new Error(error)) : done(saved) }
+    parent.postMessage({ save: name, test }, '*')
+  })
+}
+async function start(name, more = {}) {
+  let saved
+  try { saved = await saveFirst(name, more.test) } catch (e) { said = e.message; return look() }
+  await act('start', { name, saved, ...more })
+}
+function sure(question, yes, no = 'Cancel', notes = '') {
+  const box = $('ask')
+  $('question').textContent = question; $('yes').textContent = yes; $('no').textContent = no
+  $('notes').textContent = notes; $('notes').hidden = !notes; box.showModal()
+  return new Promise(done => {
+    $('yes').onclick = () => { box.close(); done(true) }
+    $('no').onclick = () => { box.close(); done(false) }
+    box.oncancel = () => done(false)               // the Esc key
+  })
+}
+
+// --- Tabs
+function show(tab) {
+  if (!['work', 'results', 'settings', 'help'].includes(tab)) tab = 'work'
+  for (const b of document.querySelectorAll('nav button')) {
+    b.setAttribute('aria-selected', b.dataset.tab === tab); $(b.dataset.tab).hidden = b.dataset.tab !== tab
+  }
+  history.replaceState(null, '', '#tab-' + tab)         // not the name of an element: the browser would scroll to it
+  if (tab === 'settings' && !form) load()
+  if (tab === 'help' && !$('help-text').childElementCount) help()
+}
+async function help(name = 'manual', heading = '') {
+  for (const one of ['manual', 'about']) { $(one).className = one === name ? 'main' : ''; $(one).setAttribute('aria-pressed', one === name) }
+  const answer = await fetch('help/' + name).catch(() => null)
+  if (!answer?.ok) return $('help-text').textContent = `This text cannot be shown. It is ${name === 'manual' ? 'MANUAL.md' : 'README.md'} in the folder of the toolchain.`
+  $('help-text').innerHTML = await answer.text()
+  if (heading) document.getElementById('help-' + heading)?.scrollIntoView()
+  else scrollTo({ top: 0 })
+}
+$('manual').onclick = () => help('manual'); $('about').onclick = () => help('about')
+$('top').onclick = () => scrollTo({ top: 0, behavior: 'smooth' })
+$('help-text').onclick = e => {
+  const address = e.target.closest('a')?.getAttribute('href')
+  if (!address) return
+  e.preventDefault()
+  const [file, heading] = address.split('#')
+  if (file === 'MANUAL.md' || file === 'README.md') help(file === 'MANUAL.md' ? 'manual' : 'about', heading)
+  else if (address.startsWith('#')) document.getElementById('help-' + address.slice(1))?.scrollIntoView({ behavior: 'smooth' })
+  else if (inside) ask('link', { address }).catch(e => problem(e.message))
+  else window.open(address, '_blank', 'noopener')
+}
+for (const b of document.querySelectorAll('nav button')) b.onclick = () => show(b.dataset.tab)
+
+// --- Work and results
+// Only draw what changed: otherwise a choice or a selection is lost each second.
+const drawn = {}
+function changed(name, value) { const t = JSON.stringify(value); if (drawn[name] === t) return false; drawn[name] = t; return true }
+
+function result(run) {
+  return make('span', { className: 'state ' + (kind[run.result] || 'soft'), textContent: run.open ? 'Busy' : words[run.result] || 'Result not known', title: run.message || '' })
+}
+const openRun = run => inside ? parent.postMessage({ results: run.folder }, '*') : window.open('results/' + encodeURIComponent(run.folder) + '/results.html')
+const openPage = run => make('button', { textContent: 'Open', disabled: !run.page, onclick: () => openRun(run) })
+function showMine(s) {
+  const job = s.jobs.main
+  if (!mine || !job || job.code === null) return
+  // Run: the report comes with Stop, or when WinUAE is closed. A screenshot or video in between does not count.
+  if (mine.play && job.title !== 'Stop' && !(job.number === mine.number && job.code)) return
+  const ours = mine.play ? job.title === 'Stop' && job.number > mine.number : job.number === mine.number
+  mine = null
+  const line = job.lines.findLast(line => line.startsWith('Report: ')), run = line && s.runs.find(r => line.includes(r.folder))
+  if (ours && run?.page && !job.stopped && s.show_results && !openRun(run) && !inside) show('results')   // the browser refused a new tab
+}
+
+function draw() {
+  const s = state, busy = place => s.jobs[place] && s.jobs[place].code === null
+  problem(said || s.problem)
+  if (s.project) { $('project').textContent = s.project; $('project').title = s.folder; $('source').textContent = s.source || s.folder; document.title = s.project + ' – AMOS control page' }
+  const ready = !s.problem, main = busy('main'), playing = s.playing
+  $('browse-project').textContent = s.folder ? 'Another folder' : 'Choose project folder'; $('browse-project').className = s.folder ? '' : 'main'
+  $('other').hidden = inside                       // in VS Code it is the folder that you have open
+  if (changed('projects', [s.projects, s.folder])) {
+    const all = [...s.projects, ...(s.folder && !s.projects.some(p => p.folder === s.folder) ? [{ folder: s.folder, name: s.project }] : [])].sort((a, b) => a.name.localeCompare(b.name))
+    const twice = p => all.filter(q => q.name === p.name).length > 1
+    $('projects').replaceChildren(...(s.folder ? [] : [make('option', { value: '', textContent: '(choose one)' })]), ...all.map(p => make('option', { value: p.folder, textContent: twice(p) ? p.folder : p.name, title: p.folder })))
+    $('projects').value = s.folder || ''; $('projects').parentElement.hidden = !all.length
+  }
+  $('missing').hidden = !s.missing.length
+  if (changed('missing', [s.missing, s.machines])) $('missing-list').replaceChildren(...s.missing.map(name => {
+    const list = make('select', {}, ...s.machines.map(m => make('option', { value: m, textContent: m }))), about = make('small', { textContent: short(list.value) })
+    list.setAttribute('aria-label', `Instead of ${name}`); list.onchange = () => { about.textContent = short(list.value) }
+    return make('div', { style: 'margin-top:12px' }, make('div', { className: 'row' }, make('b', { textContent: name }), make('label', {}, 'use ', list, ' instead'),
+      make('button', { className: 'main', textContent: 'Use this', disabled: !s.machines.length, onclick: () => instead(name, list.value) })), about)
+  }))
+  if (changed('machines', [s.machines, s.machine])) {
+    const old = $('machine').value
+    $('machine').replaceChildren(...(s.machines.length ? s.machines : [s.machine]).filter(Boolean).map(m => make('option', { value: m, textContent: m })))
+    $('machine').value = s.machines.includes(old) ? old : s.machine
+  }
+  $('machine-about').textContent = short($('machine').value)
+  $('play').hidden = $('record-label').hidden = $('machine-label').hidden = $('machine-about').hidden = $('run-text').hidden = !!playing
+  $('play').disabled = !ready || main
+  for (const e of document.querySelectorAll('.compiler')) e.textContent = s.compile_machine ? `${s.compile_machine}: ${inWords(s.compile_about)}` : ''
+  $('compiler-about').hidden = !s.compile_machine
+  $('compiled').textContent = s.compiled || ''; $('images').textContent = s.images || ''; for (const e of document.querySelectorAll('.releases')) e.textContent = s.releases || ''
+  $('compiler-open').hidden = !s.compiler_open
+  $('stop').hidden = $('playing').hidden = $('playing-text').hidden = !playing
+  if (playing) {
+    $('stop').disabled = $('shot').disabled = $('video').disabled = main
+    $('video').textContent = playing.video ? 'Stop the video' : 'Record a video'
+    $('playing-text').textContent = `Running on ${playing.machine}${playing.video ? ', with video' : ''}. The middle mouse button gives the mouse back to Windows. Press Stop to see the report, with a picture of the last screen. You can also close WinUAE, but then there is no such picture.`
+  }
+  for (const b of document.querySelectorAll('[data-start]')) {
+    b.disabled = b.dataset.start === 'close' ? main || busy('edit') : !ready || busy(b.dataset.start === 'edit' ? 'edit' : 'main') || main && s.jobs.main.box === 'update'
+  }
+  if (changed('tests', [s.tests, main, !!playing, ready])) {
+    const typed = Object.fromEntries([...document.querySelectorAll('.tests input')].map(i => [i.name, i.value]))
+    const row = t => {
+      const times = make('input', { type: 'number', min: 1, max: 999, value: typed[t.name] || 1, name: t.name, title: 'How many times' })
+      times.setAttribute('aria-label', `How many times ${t.name}`)
+      const on = t.machines.length > 1 ? `${t.machines.length} hardware profiles` : t.machine || 'no hardware profile chosen yet'
+      const last = make('span', { title: t.last ? `${words[t.last.result] || 'Result not known'}${t.last.message ? ': ' + t.last.message : ''}` : '' }, ...(t.last ? [make('span', { className: 'state ' + (kind[t.last.result] || 'soft'), textContent: marks[t.last.result] || '?' }), make('small', { textContent: ' ' + t.last.time.replace(/-\d{4}/, '') })] : [make('small', { textContent: 'No result yet' })]))
+      return make('div', {}, make('b', { textContent: t.name }),
+        make('small', { className: 'on', textContent: t.floppy ? `${t.image || 'the floppy image is not there yet'}, on ${on}` : on, title: t.machines.join(', ') }),
+        last, make('label', {}, times, make('span', { className: 'wide-only', textContent: ' times' })),
+        make('button', { className: 'main', textContent: 'Test', disabled: !ready || main || !!playing, onclick: () => start('test', { test: t.name, times: +times.value || 1 }) }),
+        t.last ? openPage(t.last) : make('span'))
+    }
+    const [quick, bench, whdload, floppies] = ['quick', 'workbench', 'whdload', 'floppy'].map(kind => s.tests.filter(t => t.kind === kind))
+    $('tests').replaceChildren(...(quick.length ? quick.map(row) : [make('div', { className: 'soft none', textContent: 'There are none yet. Add one under Settings, Run and Tests.' })]))
+    $('workbench').replaceChildren(...bench.map(row)); $('box-workbench').hidden = !bench.length
+    $('whdload').replaceChildren(...whdload.map(row)); $('box-whdload').hidden = !whdload.length
+    $('floppies').replaceChildren(...floppies.map(row)); $('box-floppies').hidden = !floppies.length
+    $('no-real').hidden = bench.length + whdload.length + floppies.length > 0
+  }
+  for (const place of ['edit', 'main']) drawJob(place, s.jobs[place])
+  $('update').hidden = !s.update
+  $('update').disabled = main || busy('edit') || !!playing
+  $('update').title = $('update').disabled ? 'Wait until the toolchain is ready with what it is doing' : `Version ${s.update?.version}. This is ${s.version}`
+  $('box-update').hidden = $('updated').hidden && s.jobs.main?.box !== 'update'
+  drawRuns(s.runs)
+  showMine(s)
+}
+
+const short = name => inWords(state.details?.[name])
+const inWords = about => about?.details.map(([page, words]) => page === 'Floppy drives' ? (words === 'none' ? 'no floppy drives' : words + ' floppy drive' + (words === '1' ? '' : 's')) : words).join(' · ') ?? ''
+
+function drawJob(place, job) {
+  const box = $('job-' + place)
+  if (!job) return
+  box.hidden = false
+  if (place === 'main') {                          // the messages come in the box of the button
+    const home = $('box-' + job.box)
+    if (home && box.parentElement !== home) home.append(box)
+    const made = job.code === 0 && { 'Compile': 'compiled', 'Make hard disk image': 'images', 'Make memory card image': 'images', 'Make LHA archive': 'releases', 'Make WHDLoad archive': 'releases', 'Make floppy image': 'releases' }[job.title]
+    $('folder').hidden = !made; $('folder').onclick = () => act('folder', { name: made })
+  }
+  const label = box.querySelector('.state'), pre = box.querySelector('pre'), stop = box.querySelector('.stop'), going = job.code === null
+  box.querySelector('.title').textContent = job.title
+  label.className = 'state ' + (going ? 'soft' : job.stopped ? 'look' : job.code ? 'bad' : 'good')
+  label.textContent = going ? `Busy, ${job.seconds} s` : job.stopped ? (place === 'edit' ? 'Closed' : 'Broken off') : job.code ? 'Failed' : `Ready, ${job.seconds} s`
+  stop.hidden = !going || job.box === 'update'; stop.disabled = job.stopped; stop.onclick = async () => {
+    if (place === 'main' || await sure('Close AMOS? Changes that you did not save in AMOS are lost.', 'Close AMOS')) act('cancel', { place })
+  }
+  if (!changed('job-' + place, [job.number, job.lines.length, job.lines.at(-1)])) return
+  const low = pre.scrollHeight - pre.scrollTop - pre.clientHeight < 40
+  pre.replaceChildren(...job.lines.flatMap(line => {
+    const found = /^(.+?\.asc):(\d+)(?::\d+)?: /i.exec(line)
+    if (!found) return [line + '\n']
+    return [make('button', { textContent: line, title: 'Open this line in VS Code', onclick: () => act('source', { file: found[1], line: +found[2] }) }), '\n']
+  }))
+  if (low) pre.scrollTop = pre.scrollHeight
+}
+
+function drawRuns(runs) {
+  if (changed('runs', runs)) {
+    chosen = new Set([...chosen].filter(name => runs.some(r => r.folder === name)))
+    $('runs').replaceChildren(...runs.map(r => {
+      const tick = make('input', { type: 'checkbox', checked: chosen.has(r.folder), disabled: r.open, onchange: () => { tick.checked ? chosen.add(r.folder) : chosen.delete(r.folder); count() } })
+      tick.setAttribute('aria-label', `Choose ${r.folder}`)
+      const found = result(r)
+      if (r.message) found.append(make('small', { textContent: ' ' + r.message }))
+      return make('div', {}, tick, make('b', { textContent: r.name }), make('small', { textContent: r.time }), make('span', { className: 'cut', textContent: r.machine, title: `${r.machine}: ${r.what}` }),
+        make('span', { className: 'cut', title: r.message || '' }, found), make('small', { textContent: megabytes(r.size) }), openPage(r),
+        make('button', { textContent: 'Folder', onclick: () => act('folder', { name: r.folder }) }))
+    }))
+    count()
+  }
+}
+const megabytes = size => size < 100000 ? `${Math.max(1, Math.round(size / 1000))} KB` : `${(size / 1e6).toFixed(1)} MB`
+function count() {
+  const all = state.runs.filter(r => !r.open)
+  $('count').textContent = !state.runs.length ? 'There are no results yet.' : (chosen.size ? `${chosen.size} of ${state.runs.length} selected` : `${state.runs.length} results`) + ', ' + megabytes(state.runs.filter(r => !chosen.size || chosen.has(r.folder)).reduce((sum, r) => sum + r.size, 0))
+  $('delete').disabled = !chosen.size; $('all').checked = all.length > 0 && chosen.size === all.length
+}
+$('all').onchange = () => { chosen = new Set($('all').checked ? state.runs.filter(r => !r.open).map(r => r.folder) : []); drawn.runs = ''; drawRuns(state.runs) }
+$('delete').onclick = async () => {
+  if (await sure(`Delete ${chosen.size} result${chosen.size > 1 ? 's' : ''}, with the screenshots, videos and log files? This cannot be undone.`, 'Delete')) await act('delete', { names: [...chosen] })
+}
+// A setting that is saved at once. The other settings can still be saved after this.
+async function setNow(place, data, section, key) {
+  said = ''
+  try {
+    const { before, text, value } = await ask(place, data)
+    if (form && form.texts[0] === before) form.texts[0] = text
+    if (values[section]) values[section][key] = value
+    if (form) fields()
+  } catch (e) { said = e.message }
+  await look()
+}
+const instead = (name, own) => setNow('instead', { name, own }, 'winuae', 'instead')
+async function openProject(folder) {
+  said = ''
+  try {
+    const { address } = await ask('project', { folder })
+    if (address) location.href = address
+  } catch (e) { said = e.message }
+  $('projects').value = state.folder || ''; await look()
+}
+$('projects').onchange = () => { if ($('projects').value) openProject($('projects').value) }
+$('browse-project').onclick = () => openProject()
+$('machine').onchange = () => { $('machine-about').textContent = short($('machine').value) }
+$('play').onclick = () => start('play', { machine: $('machine').value, record: $('record').checked })
+$('stop').onclick = () => start('stop')
+$('shot').onclick = () => start('shot')
+$('video').onclick = () => start('video', { on: !state.playing.video })
+for (const b of document.querySelectorAll('[data-start]')) b.onclick = () => start(b.dataset.start)
+
+$('update').onclick = async () => {
+  if (await sure(`Version ${state.update.version} of the toolchain is available. This is ${state.version}. Your settings and projects stay as they are.`, 'Update', 'Not now', state.update.notes)) { $('updated').hidden = true; await act('update', {}) }
+}
+// After an update the page comes from new files. Then it loads itself again, and says so once.
+let first = null
+try {
+  const version = sessionStorage.getItem('updated'); sessionStorage.removeItem('updated')
+  if (version) { $('updated').hidden = false; $('updated').textContent = `The toolchain is now version ${version}.` + (inside ? ' Click "Restart Extensions" if VS Code asks for it, or restart VS Code.' : '') }
+} catch { }                                        // a browser can refuse to remember something
+function renew() {
+  first ??= state
+  if (state.build === first.build || unsaved) return
+  if (state.version !== first.version) try { sessionStorage.setItem('updated', state.version) } catch { }
+  location.reload()
+}
+
+async function look() {
+  try { state = await ask('state'); lost = 0; draw(); renew() }
+  catch (e) { if (++lost > 2) problem('The control page has stopped. Start it again: "Amiga: control page" in VS Code, or double-click Control page.cmd.') }
+}
+(async function again() { await look(); setTimeout(again, 1000) })()
+
+// --- Settings
+let form = null, values = {}, page = null, openTest = null, unsaved = false
+const copy = x => JSON.parse(JSON.stringify(x))
+const tests = () => Object.keys(values).filter(k => k.startsWith('tests.')).map(k => k.slice(6))
+const say = (text, kind = '') => { $('settings-text').className = kind; $('settings-text').textContent = text }
+
+async function load() {
+  try { form = await ask('settings') } catch (e) { return say(e.message, 'bad') }
+  values = filled(form.values); unsaved = false
+  page = page || Object.keys(form.pages)[0]
+  say(form.new[0] ? 'The settings of this PC are examples. Fill in your own, then save.' : form.new[1] ? 'This project has no settings yet. Fill in "This project" on the page Paths, then save.' : ''); $('changes').replaceChildren()
+  fields()
+}
+// The page shows what counts when a setting is not in the file
+function filled(from) {
+  const all = copy(from)
+  for (const list of Object.values(form.pages)) for (const f of list) if (Array.isArray(f)) fill(all[f[0]] ??= {}, f[1], f[4])
+  for (const name in all) if (name.startsWith('tests.')) for (const [key, , , normal] of [...form.test, ...(['workbench', 'whdload'].includes(all[name].start) ? [form.workbench] : [])]) fill(all[name], key, normal)
+  return all
+}
+const fill = (section, key, normal) => { if (!(key in section)) section[key] = normal ?? '' }
+const known = name => form.configurations.find(c => c.name.toLowerCase() === String(name).toLowerCase())
+const details = name => known(name)?.about.details.map(([page, words]) => page === 'Floppy drives' ? `floppy drives: ${words}` : words).join(' · ') ?? (/\.uae$/i.test(name) ? 'From another folder' : 'This PC has no hardware profile with this name') + (instead_of(name) ? `; it uses ${instead_of(name)} instead` : '')
+const instead_of = name => (values.winuae.instead || []).find(p => p[0].toLowerCase() === String(name).toLowerCase())?.[1]
+
+function field(section, [key, label, type, , help]) {
+  if (section === 'compile' && key === 'system' && form.partitions.length) help += ` This disk file has: ${form.partitions.map(n => n + ':').join(', ')}`
+  const id = `${section}/${key}`, value = values[section][key], set = v => { values[section][key] = v; edited() }
+  const text = make('small', { textContent: help })
+  let input, extra = []
+  if (type === 'yes') input = make('input', { type: 'checkbox', checked: value, onchange: () => set(input.checked) })
+  else if (type === 'list') {
+    const lines = Array.isArray(value) ? value : String(value).split('\n')
+    input = make('textarea', { value: lines.join('\n'), rows: Math.min(14, Math.max(3, lines.length + 1)), spellcheck: false, oninput: () => set(input.value.split('\n')) })
+  } else if (type === 'steps') return stepsField(section, value, set)
+  else if (type === 'machines') {
+    const all = [...new Set([...values.winuae.profiles, ...value])]
+    input = make('div', { style: 'flex:1' }, ...all.map(n => make('label', { className: 'profile' }, make('input', { type: 'checkbox', checked: value.includes(n),
+      onchange: e => set(all.filter(m => m === n ? e.target.checked : values[section][key].includes(m))) }), make('span', {}, make('b', { textContent: n }), make('br'), make('small', { textContent: details(n) })))))
+    if (!all.length) input.append(make('small', { textContent: 'First tick one or more on the page Hardware profiles.' }))
+  } else if (type === 'profile') {
+    const list = [...new Set([...values.winuae.profiles, value])], about = make('small', { textContent: value ? details(value) : '' })
+    input = make('select', { onchange: () => { set(input.value); about.textContent = details(input.value) } }, ...list.map(v => make('option', { value: v, textContent: v || '(choose one)' })))
+    input.value = value; text.prepend(about, make('br'))
+  } else {
+    input = make('input', { type: 'text', value: value, spellcheck: false, oninput: () => set(input.value) })
+    if (type === 'number' || type === 'seconds') { input.className = 'short'; input.inputMode = 'decimal' }
+    if (type.startsWith('file') || type === 'folder') for (const what of type.split(' or ')) extra.push(make('button', {
+      textContent: type.includes(' or ') ? `Browse ${what}` : 'Browse', onclick: async e => {
+        e.target.disabled = true
+        try {
+          const { path } = await ask('browse', { kind: what, value: input.value, project: section === 'project' || key === 'floppy' || key === 'workbench_disk' })
+          if (path) { input.value = path; set(path); input.onchange?.() }
+        } catch (e) { say(e.message, 'bad') }
+        e.target.disabled = false
+      } }))
+    if (section === 'compile' && key === 'disk') input.onchange = async () => {       // its Amiga name only matters with a partition table
+      try { form.partitions = (await ask('partitions', { disk: input.value })).names; fields() } catch (e) { say(e.message, 'bad') }
+    }
+    if (section === 'winuae' && key === 'program') input.onchange = async () => {     // the list of profiles comes from this WinUAE
+      try { form.configurations = await ask('configurations', { program: input.value }) } catch (e) { say(e.message, 'bad') }
+    }
+  }
+  input.id = id
+  return make('div', { className: 'field' }, make('label', { htmlFor: id, textContent: label }), make('div', { className: 'row' }, input, ...extra), text)
+}
+
+// Hardware profiles: everything that was saved in WinUAE, and those that were chosen but are not there any more
+function profiles() {
+  const names = [...form.configurations.map(c => c.name), ...values.winuae.profiles.filter(n => !known(n))], list = make('div')
+  const show = words => list.replaceChildren(...names.filter(n => `${n} ${known(n)?.about.description} ${details(n)}`.toLowerCase().includes(words.trim().toLowerCase())).map(n => {
+    const about = known(n)?.about, chosen = values.winuae.profiles
+    const tick = make('input', { type: 'checkbox', checked: chosen.includes(n), onchange: () => {
+      values.winuae.profiles = names.filter(m => m === n ? tick.checked : values.winuae.profiles.includes(m)); edited()
+    } })
+    return make('label', { className: 'profile' }, tick, make('span', {}, make('b', { textContent: n }), ' ', make('small', { textContent: about ? about.description : '' }),
+      about ? make('div', {}, make('small', { textContent: details(n) }))
+        : make('div', { className: 'bad', textContent: n.toLowerCase().endsWith('.uae') ? 'From another folder' : 'WinUAE has no configuration with this name' })))
+  }))
+  const search = make('input', { type: 'text', placeholder: 'Search', spellcheck: false, oninput: () => show(search.value) })
+  show('')
+  if (!names.length) list.append(make('p', { className: 'look', textContent: 'No configurations were found. Fill in the WinUAE program on the page Paths, and save a configuration in WinUAE.' }))
+  const other = make('button', { textContent: 'Browse', onclick: async () => {
+    try {
+      const { path } = await ask('browse', { kind: 'file', value: '' })
+      if (path && !values.winuae.profiles.includes(path)) { values.winuae.profiles.push(path); edited(); fields() }
+    } catch (e) { say(e.message, 'bad') }
+  } })
+  const pairs = values.winuae.instead, tests_ask = (form.configurations.length ? tests() : []).flatMap(n => values['tests.' + n].machines).filter(n => !known(n) && !n.toLowerCase().endsWith('.uae'))
+  const absent = [...new Set([...pairs.map(p => p[0]), ...tests_ask])]
+  const swaps = absent.length ? [make('h3', { textContent: 'Used instead' }), make('p', { className: 'soft', textContent: 'A project can ask for a hardware profile that is not on this PC. Then this PC uses one of yours. The project does not change.' }),
+    ...absent.map(n => {
+      const list = make('select', {}, ...['', ...values.winuae.profiles].map(v => make('option', { value: v, textContent: v || '(choose one)' })))
+      list.value = pairs.find(p => p[0] === n)?.[1] || ''; list.setAttribute('aria-label', `Instead of ${n}`)
+      list.onchange = () => { values.winuae.instead = [...values.winuae.instead.filter(p => p[0] !== n), ...(list.value ? [[n, list.value]] : [])]; edited() }
+      return make('div', { className: 'field' }, make('label', { textContent: n }), make('div', { className: 'row' }, list))
+    })] : []
+  return [...(names.length > 8 ? [search] : []), list, make('div', { className: 'row', style: 'margin-top:12px' }, make('small', { textContent: 'Not in the list, because it is in another folder?' }), other), ...swaps]
+}
+
+// --- Tests: a short list, and one of them open
+const HELP = [
+  ['Keys', [['key F5', 'Presses a key'], ['key Ctrl+C', 'Presses keys together'], ['hold Space 0.5', 'Holds a key down for half a second'], ['type hello', 'Types text (American keyboard)']]],
+  ['Joystick and mouse', [['key JoyFire', 'Presses fire'], ['hold JoyRight 1.5', 'To the right for one and a half seconds'], ['hold JoyUp+JoyRight 1', 'Diagonally'], ['hold JoyRight+JoyFire 2', 'Moves and fires together'], ['key JoyFire2', 'Second fire button; few games use it'], ['key MouseLeft', 'Clicks a mouse button']]],
+  ['Waiting and recording', [['wait 10', 'Waits 10 seconds'], ['shot title', 'Takes a screenshot with the name title'], ['video start', 'Starts a video'], ['video stop', 'Stops it']]]]
+const minutes = n => n < 60 ? `${n} seconds` : `${Math.floor(n / 60)} min ${n % 60} s`
+
+function stepsField(section, value, set) {
+  const box = make('textarea', { value: value.join('\n'), rows: Math.min(24, value.length + 2), spellcheck: false }), remarks = make('ul'), total = make('small')
+  box.id = `${section}/steps`; remarks.setAttribute('role', 'status')
+  let timer
+  const check = async () => {
+    try {
+      const steps = box.value.split('\n'), r = await ask('steps', { steps })
+      if (steps.join('\n') !== box.value) return            // somebody typed on: the next answer counts
+      remarks.replaceChildren(...r.remarks.map(([line, kind, text]) => make('li', { className: kind, textContent: `Line ${line}: ${text}` })))
+      total.textContent = r.steps ? `${r.remarks.some(m => m[1] === 'bad') ? '' : '✓ '}${r.steps} step${r.steps > 1 ? 's' : ''}, about ${minutes(r.seconds)}, plus starting WinUAE and compiling if needed.` : 'No steps yet. Click on an example to add it.'
+    } catch { }
+  }
+  box.oninput = () => { set(box.value.split('\n')); clearTimeout(timer); timer = setTimeout(check, 350) }
+  const add = step => {                             // on a line of its own, below the line with the cursor
+    const lines = box.value.replace(/\n+$/, '').split('\n').filter((l, i, all) => l || all.length > 1), at = document.activeElement === box || box.dataset.used ? box.value.slice(0, box.selectionStart).split('\n').length : lines.length
+    lines.splice(Math.min(at, lines.length), 0, step); box.value = lines.join('\n')
+    const end = lines.slice(0, Math.min(at, lines.length - 1) + 1).join('\n').length
+    box.dataset.used = 1; box.focus(); box.setSelectionRange(end, end); box.oninput()
+  }
+  box.onfocus = () => { box.dataset.used = 1 }
+  check()
+  return make('div', { className: 'field', style: 'display:block' }, make('label', { htmlFor: box.id, textContent: 'Steps' }),
+    make('div', { className: 'steps' }, make('div', {}, box, remarks, total),
+      make('div', {}, make('small', { textContent: 'One on each line, from top to bottom. Click on an example to add it.' }),
+        ...HELP.flatMap(([title, list]) => [make('h4', { textContent: title }), make('table', {}, ...list.map(([step, words]) => make('tr', {},
+          make('td', {}, make('button', { textContent: step, onclick: () => add(step) })), make('td', { textContent: words }))))]),
+        make('p', {}, make('small', { textContent: 'After a key, wait a moment before you take a screenshot: the Amiga needs time to draw. "key" presses for only a moment; to walk or steer, use "hold". Parts of a second are possible, such as 0.5. Moving the mouse is not possible yet.' })),
+        make('details', {}, make('summary', { textContent: 'Show all keys' }), make('small', { textContent: 'Letters, digits, ' + form.keys.join(', ') + '. Return is the large key, Enter the one on the keypad. Amiga is the right Amiga key, LAmiga the left one.' })))))
+}
+
+const KINDS = { quick: ['Quick Test', 'quick_test'], workbench: ['Workbench Test', 'workbench_test'], whdload: ['WHDLoad Test', 'whdload_test'], floppy: ['Floppy Test', 'floppy_test'] }
+const kindOf = test => 'floppy' in test ? 'floppy' : ['workbench', 'whdload'].includes(test.start) ? test.start : 'quick'
+function testList(kind) {
+  const mine = tests().filter(n => kindOf(values['tests.' + n]) === kind), [what, first] = KINDS[kind]
+  const free = base => { let name = base, n = 2; while (`tests.${name}` in values) name = `${base}_${n++}`; return name }
+  const make_new = (name, test) => { values['tests.' + name] = test; openTest = name; edited(); fields(); document.getElementById('open-test')?.scrollIntoView({ block: 'nearest' }) }
+  const rows = mine.flatMap(n => {
+    const t = values['tests.' + n], steps = t.steps.filter(s => s.trim()).length, open = openTest === n
+    const row = make('div', {}, make('span', { className: 'name', textContent: n }),
+      make('small', { className: 'on', textContent: t.machines.length > 1 ? `${t.machines.length} hardware profiles` : t.machines[0] || 'choose a hardware profile', title: t.machines.join(', ') }),
+      make('small', { style: 'flex:1 1 110px', textContent: `${steps} step${steps === 1 ? '' : 's'}${t.video_from !== '' || t.video_to !== '' || t.steps.some(s => s.trim() === 'video start') ? ', video' : ''}` }),
+      make('button', { textContent: open ? 'Close' : 'Change', onclick: () => { openTest = open ? null : n; fields() } }),
+      make('button', { textContent: 'Copy', onclick: () => make_new(free(n + '_copy'), copy(t)) }),
+      make('button', { textContent: 'Remove', onclick: async () => {
+        if (await sure(`Remove the ${what} "${n}"? It is gone after "Save all settings".`, 'Remove')) { delete values['tests.' + n]; edited(); fields() }
+      } }))
+    if (!open) return [row]
+    const title = make('input', { type: 'text', value: n, spellcheck: false, id: 'test-name', onchange: () => rename(n, title.value.trim()) })
+    return [row, make('div', { className: 'open', id: 'open-test' },
+      make('div', { className: 'field' }, make('label', { htmlFor: 'test-name', textContent: 'Name' }), make('div', { className: 'row' }, title)),
+      ...(kind === 'quick' ? [] : [field('tests.' + n, kind === 'floppy' ? form.floppy : form.workbench)]), ...form.test.map(f => field('tests.' + n, f)))]
+  })
+  return [make('div', { className: 'list tight' }, ...rows), make('div', { className: 'row', style: 'margin-top:12px' }, make('button', { textContent: `Add a ${what}`, onclick: () => {
+    const test = kind === 'floppy' ? { floppy: '' } : kind !== 'quick' ? { start: kind, workbench_disk: '' } : {}
+    for (const [key, , , normal] of form.test) fill(test, key, copy(normal))
+    make_new(free(first), test)
+  } }))]
+}
+function rename(old, next) {
+  const text = !/^[A-Za-z0-9_-]+$/.test(next) ? 'Use only letters, digits, - and _ in a name.' : next !== old && `tests.${next}` in values ? `There is already one named "${next}".` : ''
+  if (!text && next !== old) {
+    values = Object.fromEntries(Object.entries(values).map(([k, v]) => [k === `tests.${old}` ? `tests.${next}` : k, v]))
+    openTest = next; edited()
+  }
+  fields(); if (text) say(text, 'bad')
+}
+
+function fields() {
+  $('pages').replaceChildren(...Object.keys(form.pages).map(name => { const b = make('button', { textContent: name, onclick: () => { page = name; fields() } }); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', name === page); return b }))
+  const text = words => make('p', { className: 'soft', textContent: words }), parts = []
+  let into = parts
+  const hardware = page === 'Hardware profiles'
+  if (hardware) parts.push(make('h3', { textContent: 'For all projects' }), text(form.about[page]), ...profiles())
+  for (const f of hardware ? [] : form.pages[page]) {
+    if (f === form.more) { const more = make('details', { className: 'more' }, make('summary', { textContent: f })); more.open = opened.has(parts.length + page); more.ontoggle = (at => () => opened[more.open ? 'add' : 'delete'](at))(parts.length + page); parts.push(more); into = { push: e => more.append(e) } }
+    else if (typeof f === 'string') {
+      into = parts; into.push(make('h3', { textContent: f }))
+      if (page === 'Paths' && f === 'This project') into.push(make('p', {}, 'Project folder: ', make('b', { className: 'on', textContent: form.folder })))
+    } else if (f[0] === 'text') { into.push(text(f[1])); if (page === 'Updates') into.push(checkUpdates()) }
+    else if (f[1] !== 'system' || form.partitions.length || values.compile.system !== 'DH1:') into.push(field(f[0], f.slice(1)))   // only for a disk file with a partition table
+  }
+  const title = (tag, words) => make(tag, { textContent: words })
+  if (page === 'Run and Tests') parts.push(title('h4', 'Quick Tests'), text(form.about.quick), ...testList('quick'),
+    title('h4', 'Real use tests: Start from Workbench'), text(form.about.workbench), ...testList('workbench'),
+    title('h4', 'Real use tests: Start with WHDLoad'), text(form.about.whdload), ...testList('whdload'),
+    title('h4', 'Real use tests: Boot from floppy (.adf)'), text(form.about.floppy), ...testList('floppy'))
+  $('fields').replaceChildren(make('section', {}, make('h2', { textContent: page }), make('div', {}, ...parts)))
+}
+function checkUpdates() {
+  const answer = make('span', {}), button = make('button', { textContent: 'Check for updates', onclick: async () => {
+    button.disabled = true; answer.className = 'soft'; answer.textContent = 'Looking on GitHub ...'
+    try {
+      const { version } = await ask('look', {})
+      answer.className = 'good'; answer.textContent = version ? `Version ${version} is available. Click "Update available" at the top.` : 'This is the newest version.'
+      await look()
+    } catch (e) { answer.className = 'bad'; answer.textContent = e.message }
+    button.disabled = false
+  } })
+  answer.setAttribute('role', 'status')
+  return make('div', { className: 'row', style: 'margin: 8px 0' }, button, answer)
+}
+const opened = new Set()                           // which "More options" are open
+function edited() { unsaved = true; say('There are changes that are not saved yet.', 'look'); $('changes').replaceChildren() }
+async function send(place) {
+  try {
+    const r = await ask(place, { texts: form.texts, new: form.new, values })
+    if (r.saved) { await load(); drawn.tests = '' }
+    say((r.saved ? (r.good ? 'Saved. ' : 'Saved, but something is not right yet: ') : '') + r.message, r.good ? 'good' : 'bad')
+    $('changes').replaceChildren(...(r.changes.length ? r.changes : ['Nothing was changed']).map(c => make('li', { textContent: c })))
+  } catch (e) { say(e.message, 'bad') }
+}
+$('save').onclick = () => send('save'); $('check').onclick = () => send('check')
+$('undo').onclick = load
+addEventListener('beforeunload', e => { if (unsaved) e.preventDefault() })     // the browser then asks first
+show(location.hash.replace(/^#(tab-)?/, ''))
+</script>
+</html>

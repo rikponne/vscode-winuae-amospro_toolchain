@@ -1,0 +1,17 @@
+# The settings with the paths on your own PC
+/settings.toml*
+
+# Never on GitHub: disk images, ROMs, Workbench, AMOS and archives
+*.adf
+*.hdf
+*.img
+*.rom
+*.lha
+*.zip
+lha.run
+
+/out/
+
+# Your own notes
+/private/
+__pycache__/

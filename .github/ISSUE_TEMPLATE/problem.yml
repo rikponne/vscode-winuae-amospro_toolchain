@@ -1,0 +1,63 @@
+name: Report a problem
+description: Something in the toolchain does not work
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach ROMs, Workbench or AMOS files, or disk images.** Check screenshots first: the start screen and the "About" screen of AMOS show your registration, and paths can show your name.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? Copy the message if there is one.
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      options:
+        - Set-up or settings
+        - Compile
+        - Run
+        - Test
+        - Open in AMOS
+        - Release or disk image
+        - WHDLoad (experimental)
+        - VS Code extension
+        - Updating
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the toolchain
+      description: 'On the control page under Settings, Updates. If the page does not open: in the file vscode_extension\package.json.'
+      placeholder: "0.8.0"
+    validations:
+      required: true
+  - type: input
+    id: pc
+    attributes:
+      label: Versions of Windows, WinUAE and Python
+      placeholder: Windows 11, WinUAE 6.1.0, Python 3.13
+    validations:
+      required: true
+  - type: input
+    id: amiga
+    attributes:
+      label: Which Amiga?
+      description: A real one or a hardware profile, with its CPU, Kickstart, Chip RAM and Fast RAM.
+      placeholder: WinUAE, A500, 68000, Kickstart 1.3, 512 KB Chip, 512 KB Slow
+  - type: input
+    id: workbench
+    attributes:
+      label: Version of Workbench, and of WHDLoad if it is used
+      placeholder: Workbench 3.2, WHDLoad 21.0
+  - type: textarea
+    id: messages
+    attributes:
+      label: Messages
+      description: The text that the control page or the command line shows.
+      render: text

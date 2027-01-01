@@ -1,0 +1,2 @@
+# Git for Windows must not change line ends: the Amiga cannot start from a script with Windows line ends.
+* -text

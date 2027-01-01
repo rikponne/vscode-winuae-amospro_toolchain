@@ -1,0 +1,28 @@
+# The settings of this PC, for all your projects. Copy this file to settings.toml and fill in your own paths,
+# or use the control page. settings.toml stays on your PC: Git ignores it.
+# Put paths between single quotes. What belongs to a project is in project_settings.toml, in its folder "local".
+
+[winuae]
+program = 'C:\Program Files\WinUAE\winuae64.exe'
+# The Amigas to choose from: the names of configurations that you saved in WinUAE. Everything about the Amiga (CPU,
+# chipset, ROM, RAM, floppy drives) comes from there. Its disks are replaced by those of the scripts.
+profiles = ['A500', 'A500Plus', 'Development']
+# When a project asks for a profile that you do not have: its name, and the one of yours to use instead.
+# instead = [['A1200_fast', 'My_A1200']]
+
+# One machine for compiling and for the AMOS editor. The scripts work on a copy of the Workbench and AMOS disk.
+[compile]
+machine = 'Development'                     # one of the profiles; choose a fast one
+disk = 'C:\Amiga\AMOS_development.hdf'      # Workbench with AMOS Professional: a hard disk file, or a folder
+system = 'DH1:'                             # only another name if the disk file has its own partition table (RDB)
+amos = 'SYS:Programs/AMOS_Pro'              # where AMOS Professional is on that disk (an Amiga path)
+keep_open = true                            # leave the compile machine open for the next build
+timeout = 180                               # seconds
+
+[test]
+silent = true                               # no sound during Tests, on every profile; Run keeps its sound
+minimized = false                           # true: WinUAE goes to the taskbar during a Test
+show_results = true                         # open the report automatically after a Run or a Test
+
+[toolchain]
+look_for_updates = true                     # ask GitHub once a day if there is a newer version; an update is never automatic

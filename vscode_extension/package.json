@@ -1,0 +1,68 @@
+{
+  "name": "amos-winuae",
+  "publisher": "amos-winuae",
+  "displayName": "AMOS Professional with WinUAE Toolchain",
+  "description": "Edit, compile, run, test and release AMOS Professional programs with WinUAE.",
+  "version": "0.8.0",
+  "license": "MIT",
+  "homepage": "https://github.com/rikponne/vscode-winuae-amospro_toolchain#readme",
+  "repository": { "type": "git", "url": "https://github.com/rikponne/vscode-winuae-amospro_toolchain.git" },
+  "bugs": { "url": "https://github.com/rikponne/vscode-winuae-amospro_toolchain/issues" },
+  "private": true,
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Testing", "Debuggers", "Other"],
+  "main": "./extension.js",
+  "extensionKind": ["ui"],
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "commands": [
+      { "command": "amosWinuae.page", "title": "Control page", "category": "AMOS", "icon": "$(dashboard)" },
+      { "command": "amosWinuae.play", "title": "Run in WinUAE", "category": "AMOS", "icon": "$(play)" },
+      { "command": "amosWinuae.choose", "title": "Choose hardware profile or video, and run", "category": "AMOS" },
+      { "command": "amosWinuae.build", "title": "Compile", "category": "AMOS" },
+      { "command": "amosWinuae.disk", "title": "Make hard disk image", "category": "AMOS" },
+      { "command": "amosWinuae.card", "title": "Make memory card image", "category": "AMOS" },
+      { "command": "amosWinuae.lha", "title": "Make LHA archive", "category": "AMOS" },
+      { "command": "amosWinuae.adf", "title": "Make floppy image (.adf)", "category": "AMOS" },
+      { "command": "amosWinuae.whdload", "title": "Make WHDLoad archive", "category": "AMOS" },
+      { "command": "amosWinuae.edit", "title": "Open in AMOS", "category": "AMOS" },
+      { "command": "amosWinuae.indent", "title": "Fix indentation", "category": "AMOS" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "amosWinuae.play", "when": "resourceExtname == .asc", "group": "navigation@1" },
+        { "command": "amosWinuae.page", "when": "resourceExtname == .asc", "group": "navigation@2" }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "debug",
+        "when": "amosWinuae.project",
+        "contents": "Your AMOS program:\n[Run in WinUAE](command:amosWinuae.play)\n[Choose hardware profile or video](command:amosWinuae.choose)\n[Open the control page](command:amosWinuae.page)"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "amos",
+        "label": "AMOS in WinUAE",
+        "languages": ["amos"],
+        "configurationAttributes": {
+          "launch": {
+            "properties": {
+              "machine": { "type": "string", "description": "The name of a hardware profile that is ticked in the settings. Leave it out for the one that Run used last." },
+              "record": { "type": "boolean", "default": false, "description": "Record a video while you play." }
+            }
+          }
+        },
+        "initialConfigurations": [{ "type": "amos", "request": "launch", "name": "Run in WinUAE" }]
+      }
+    ],
+    "configuration": {
+      "title": "AMOS with WinUAE",
+      "properties": {
+        "amosWinuae.folder": { "type": "string", "default": "", "scope": "machine", "description": "The folder of the toolchain, with amiga.py. Empty: the folder that made this extension." },
+        "amosWinuae.python": { "type": "string", "default": "", "scope": "machine", "description": "Python. Empty: the Python that made this extension." }
+      }
+    }
+  }
+}

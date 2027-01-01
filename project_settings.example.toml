@@ -1,0 +1,91 @@
+# The settings of one project. This file is in the project folder, as local\project_settings.toml.
+# The control page makes it. Put paths between single quotes. A path without a drive letter starts in the project
+# folder, so that the project also works on another PC.
+
+[project]
+source = 'src\mygame.asc'
+drawer = 'MyGame'                           # the drawer with your program and everything that it loads
+program = 'MyGame'                          # the file name of the compiled program in that drawer
+output = 'local\out'                        # compiled_program, hd_images, release and results come here
+# floppy_drawer = 'floppy\MyGame'            # only if a floppy needs other files, such as packed ones
+# extra_files = 'disk'                      # only for an own S\Startup-Sequence, C or Libs on the disk images
+# disk_images = 'D:\My disk images'         # only if you want those in another place
+# install_to = ['MyGame\MyGame']            # only for the command  build --install, not on the page
+
+[compile]
+options = 'TYPE=1 ERR LONG INCLIB NODEF'    # for the compiler, APCmp
+# editor_buffer_kb = 64                     # only if AMOS reports 'Out of variable space' in the editor: 'Set Buffer' there
+
+# For "amiga.py indent". With subroutines, the lines between a label and its Return go one level deeper;
+# AMOS (Indent, F3) does not do that.
+[indent]
+spaces = 3
+subroutines = false
+
+# The size of a hard disk image is worked out by itself. Only if your program needs more free space:
+# [test]
+# disk_mb = 50
+
+# Log files that your program writes. A name without a drawer fits in every drawer; * is allowed.
+# collect: show them in the report.
+# errors: files that your program only writes when something is wrong. They are shown at once, the Test
+# has failed, and "test NAME --repeat 100" stops there.
+[logs]
+collect = ['my_program.log']
+errors = ['my_errors.log']
+
+# Tests: "amiga.py test play" does the steps of [tests.play]. See MANUAL.md for all steps.
+[tests.start]
+machines = ['A500']
+steps = ['wait 40', 'shot after_40_seconds']
+
+# Without "shot" and "video" in the steps: a screenshot every 5 seconds, and a video from second 50 to 65.
+# They count from the start of the test. Leave out what you do not want.
+[tests.record]
+machines = ['A500']
+screenshots_every = 5
+video_from = 50
+video_to = 65
+steps = ['wait 40', 'key Space', 'wait 30']
+
+[tests.play]
+machines = ['A500']
+steps = [
+    'wait 40', 'shot title',
+    'key Space', 'wait 10', 'shot game',
+    'video start', 'hold Right 2', 'wait 10', 'video stop',
+    'key Esc', 'wait 5', 'shot end',
+]
+
+# Start your program from a temporary copy of your Workbench, with a double-click on its icon. Workbench 2.0 or newer.
+# workbench_disk is only needed for another disk than the Workbench and AMOS disk.
+# [tests.workbench]
+# start = 'workbench'
+# machines = ['A1200']
+# workbench_disk = 'D:\Amiga\Workbench31.hdf'
+# steps = ['wait 90', 'shot title']
+
+# The same with the WHDLoad version of your program. WHDLoad and its Kickstart 3.1 files must be on that Workbench disk.
+# [tests.whdload]
+# start = 'whdload'
+# machines = ['A1200_Fast']
+# steps = ['wait 90', 'shot title']
+
+# The WHDLoad version. Without this section: the program name, and 1024 KB of each.
+# [whdload]
+# name = 'My Game'                          # also the name of the drawer with the saved files
+# about = '2027 My Name'                    # the copyright line that WHDLoad shows
+# chip_kb = 1024
+# other_kb = 1024
+
+# Start from a copy of a finished floppy image that your project made. Nothing is compiled.
+# With * in the name: the newest one. A floppy is slow, so wait longer.
+# [tests.floppy]
+# machines = ['A500']
+# floppy = 'local\out\release\*.adf'
+# steps = ['wait 90', 'shot title', 'key Space', 'wait 60', 'shot game']
+
+# On several Amigas, one after the other, with one report.
+[tests.everywhere]
+machines = ['A500', 'A500Plus']
+steps = ['wait 60', 'shot title']
