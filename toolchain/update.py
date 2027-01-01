@@ -257,7 +257,7 @@ def extension():
 
 def stamp():
     """Changes when a file of the toolchain changes."""
-    files = [*HERE.glob('*.py'), HERE / 'control_page.html', HERE / ABOUT]
+    files = [HERE / 'amiga.py', HERE / ABOUT, *(f for f in Path(__file__).parent.iterdir() if f.is_file())]
     try:
         return hashlib.sha256(repr([(f.name, f.stat().st_mtime_ns, f.stat().st_size) for f in sorted(files)]).encode()).hexdigest()[:16]
     except OSError:                                # just being replaced

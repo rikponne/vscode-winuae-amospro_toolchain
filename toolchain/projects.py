@@ -5,7 +5,7 @@ Everything that belongs to a project and is only for this PC is in its folder "l
 import hashlib
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent          # the folder with amiga.py
 PC = HERE / 'settings.toml'
 LIST = HERE / 'settings.toml.projects'             # the projects that were used, the last one first; Git ignores it
 

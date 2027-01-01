@@ -65,28 +65,39 @@ For anyone who wants to change the toolchain. How to use it is in [MANUAL.md](MA
 
 | File | What |
 | --- | --- |
-| `README.md`, `MANUAL.md` | About the toolchain, and how to use it |
-| `amiga.py` | The commands |
 | `Control page.cmd` | Opens the control page with a double-click |
-| `control_page.py`, `control_page.html` | The control page: the part on the PC and the part in the browser |
+| `amiga.py` | The commands. Everything else starts here |
+| `README.md`, `MANUAL.md` | About the toolchain, and how to use it |
+| `settings.example.toml`, `project_settings.example.toml` | The settings of a PC and of a project, explained |
+| `AGENTS.md`, `CLAUDE.md` | Rules for AI assistants |
+| `DEVELOPMENT.md` | For changing the toolchain: how it works and what is tested |
+| `LICENSE` | The licence |
 | `vscode_extension` | The extension for VS Code. It uses the control page for all work |
-| `update.py` | Looks for a newer version and puts it in place |
-| `help_page.py` | Shows the text under Help on the control page |
+
+**In `toolchain`**, the other Python files:
+
+| File | What |
+| --- | --- |
+| `control_page.py`, `control_page.html` | The control page: the part on the PC and the part in the browser |
+| `help_page.py` | Shows the texts under Help on the control page |
 | `projects.py` | Finds the project and its settings |
 | `settings_text.py` | Which settings there are, and changing them in the files |
-| `settings.example.toml`, `project_settings.example.toml` | The settings of a PC and of a project, explained |
+| `update.py` | Looks for a newer version and puts it in place |
 | `winuae.py` | Starts WinUAE, presses keys, takes pictures |
 | `results_page.py` | The report of a Run or a Test |
-| `workbench.py` | Starts a program from Workbench: the scripts for that, and the standard icons, and reading versions, partitions and icons |
-| `whdload.py`, `whdload.slave`, `whdload.s` | Makes the WHDLoad version: the scripts and the icon, the wrapper, and the source of the wrapper |
+| `workbench.py` | Starts a program from Workbench: the scripts for that, the standard icons, and reading versions, partitions and icons |
+| `whdload.py` | Makes the WHDLoad version: the scripts, the icon and the wrapper |
 | `video.py` | Makes an `.mp4` of a WinUAE video for the browser |
 | `amos_text.py` | Reads an `.AMOS` program and puts edits into the source |
 | `amos_indent.py` | Indents the source |
 | `amos_screen.py`, `dos_screen.py` | Read the text on the screen of AMOS and of the Amiga |
-| `uaecmd.s`, `pause.s`, `cd.s` | Sources of small Amiga programs that are inside `winuae.py` and `workbench.py` |
-| `DEVELOPMENT.md` | For changing the toolchain: how it works and what is tested |
-| `AGENTS.md`, `CLAUDE.md` | Rules for AI assistants |
-| `LICENSE` | The licence |
+
+**In `amiga_programs`**, what runs on the Amiga:
+
+| File | What |
+| --- | --- |
+| `whdload.slave`, `whdload.s` | The WHDLoad wrapper, and its source |
+| `uaecmd.s`, `pause.s`, `cd.s` | Sources of small programs that are inside `winuae.py` and `workbench.py` |
 
 ## Tested
 

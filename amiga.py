@@ -50,6 +50,7 @@ import tomllib
 import zipfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'toolchain'))      # the other Python files
 import amos_indent
 import amos_screen
 import amos_text

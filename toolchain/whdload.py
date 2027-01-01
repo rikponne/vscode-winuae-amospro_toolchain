@@ -7,7 +7,7 @@ import re
 import struct
 from pathlib import Path
 
-SLAVE = Path(__file__).with_name('whdload.slave')
+SLAVE = Path(__file__).resolve().parent.parent / 'amiga_programs' / 'whdload.slave'
 DATA = 'data'                                      # the drawer that the program sees as its disk
 # WHDCtrl is inside the wrapper: it goes back to Workbench when the program has ended.
 START_UP = '{program}\nWHDCtrl Quit\n'

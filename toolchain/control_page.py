@@ -524,7 +524,7 @@ def handler(control, secret):
             if place is None:
                 return
             if place == '':
-                self.answer(200, (projects.HERE / 'control_page.html').read_bytes(), 'text/html; charset=utf-8')
+                self.answer(200, Path(__file__).with_name('control_page.html').read_bytes(), 'text/html; charset=utf-8')
             elif place in ('help/manual', 'help/about'):
                 text = control.text('MANUAL.md' if place == 'help/manual' else 'README.md')
                 self.answer(200, help_page.to_html(text).encode(), 'text/html; charset=utf-8')
