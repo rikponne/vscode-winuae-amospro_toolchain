@@ -69,7 +69,7 @@ For anyone who wants to change the toolchain. How to use it is in [MANUAL.md](MA
 | `amiga.py` | The commands. Everything else starts here |
 | `README.md`, `MANUAL.md` | About the toolchain, and how to use it |
 | `settings.example.toml`, `project_settings.example.toml` | The settings of a PC and of a project, explained |
-| `AGENTS.md`, `CLAUDE.md` | Rules for AI assistants |
+| `AGENTS.md` | Rules for AI assistants |
 | `DEVELOPMENT.md` | For changing the toolchain: how it works and what is tested |
 | `LICENSE` | The licence |
 | `vscode_extension` | The extension for VS Code. It uses the control page for all work |
