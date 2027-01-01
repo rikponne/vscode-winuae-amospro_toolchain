@@ -52,6 +52,7 @@ For anyone who wants to change the toolchain. How to use it is in [MANUAL.md](MA
 
 - `update.py` asks GitHub for the list of releases, once a day, and not before there is a `settings.toml`. It starts a new version in its own folder before it replaces anything. A clone is updated with Git.
 - The version of the whole toolchain is the one in `vscode_extension\package.json`. Every release needs a higher version there, and a tag with the same number, such as `v0.9.0`. A release with another number is refused.
+- Add a ZIP with a clear name to each release, because GitHub calls its own files "Source code": `git archive --format=zip --prefix=AMOS_toolchain/ -o AMOS_toolchain_0.9.0.zip v0.9.0`. The update does not use it.
 - The text of a release is what the control page shows before an update, as plain text. Keep it short.
 
 **WHDLoad**
