@@ -193,8 +193,8 @@ The compiler runs on an Amiga, so a WinUAE window opens. It closes when the prog
 
 After editing in AMOS:
 
-1. **Right Amiga + S** saves. The changed lines go into the source on the PC. All other lines stay as they were.
-2. **F2** checks the program. An error also shows on the control page and in VS Code, with its line. If you press F2 before you save, the line can be wrong. After "No errors" the last error disappears.
+1. **Amiga + S** (left or right) saves. The changed lines go into the source on the PC. All other lines stay as they were.
+2. **F2** checks the program. Wait a second after saving, or AMOS can miss it. An error also shows on the control page and in VS Code, with its line. If you press F2 before you save, the line can be wrong. After "No errors" the last error disappears.
 
 Also:
 

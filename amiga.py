@@ -1731,7 +1731,7 @@ def edit(settings, run_it, steps, check_it=False):
         if wrong:
             raise Problem(f'FAILED: {" and ".join(wrong)}')
         return
-    print('Save with Right Amiga + S to send your changes back. Quit AMOS when you are done.', flush=True)
+    print('Save with Amiga + S to send your changes back. Quit AMOS when you are done.', flush=True)
     pictures, stop = queue.SimpleQueue(), threading.Event()
     camera = threading.Thread(target=editor.film, args=(pictures, stop), daemon=True)
     camera.start()
