@@ -116,14 +116,14 @@ In WinUAE 6.1.0 on one PC with Windows 11, with a large game and with small prog
 - the LHA archive, the floppy image, the hard disk image, the memory card image and the WHDLoad archive;
 - the extension in VS Code 1.151.1.
 
-On a real Amiga (ACA500plus): the LHA archive on Workbench 3.2.
+On a real Amiga (A500 with ACA500plus): the LHA archive on Workbench 3.2, and the WHDLoad archive with the large game.
 
 ## Not tested yet
 
 - the update button with the real GitHub and inside VS Code; only with an imitation of both;
 - the set-up on another PC;
 - starting a program from the standard icon on Workbench 1.3;
-- the present WHDLoad archive on a real Amiga;
+- starting a WHDLoad version from AGS, and one with `extra_files`;
 - the floppy, hard disk and memory card images on a real Amiga;
 - the hard disk image in FS-UAE;
 - Tests from Workbench 3.5 and 3.9, and from a disk with a partition table (RDB).

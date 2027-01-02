@@ -8,9 +8,9 @@ Write and edit AMOS Professional programs in VS Code (or another code editor) on
 
 - **Compile**: makes the program from the source (`.asc`) in WinUAE, or shows the error with its line.
 - **Run**: starts the program in WinUAE, on the chosen Amiga. The user controls the program. Afterwards there is a report with the log files, screenshots and videos.
-- **Test**: the same, but with scripted controls: keys, joystick and mouse buttons at set times. It takes screenshots and video, and looks for errors, on one or more Amigas. A Test can also start the program from Workbench or with WHDLoad (experimental), or boot a finished floppy.
+- **Test**: the same, but with scripted controls: keys, joystick and mouse buttons at set times. It takes screenshots and video, and looks for errors, on one or more Amigas. A Test can also start the program from Workbench or with WHDLoad, or boot a finished floppy.
 - **Edit in AMOS**: opens the program in the AMOS Professional editor, together with the files it needs. What is saved there goes back into the source on the PC.
-- **Release**: makes an LHA archive, a floppy image or a WHDLoad version (experimental) to share or publish.
+- **Release**: makes an LHA archive, a floppy image or a WHDLoad version to share or publish.
 
 ## Ways to use it
 
@@ -38,7 +38,7 @@ All three do the same work with the same settings, and can be mixed.
 
 - **This is a beta version** (0.8.0). So far it has only been used on one PC. What is tested and what is not is in [DEVELOPMENT.md](DEVELOPMENT.md).
 - Making and testing floppies works only for programs on **one floppy**. Everything else also works for larger programs.
-- WHDLoad releases are experimental.
+- A **WHDLoad version** needs the names of all files that the program writes. [The manual](MANUAL.md#more-about-whdload) explains why. It is tested on one real Amiga, with one large game.
 
 ## Licence
 

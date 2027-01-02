@@ -23,7 +23,7 @@ body:
         - Test
         - Open in AMOS
         - Release or disk image
-        - WHDLoad (experimental)
+        - WHDLoad
         - VS Code extension
         - Updating
         - Something else

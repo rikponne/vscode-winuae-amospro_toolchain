@@ -248,7 +248,7 @@ Makes a version of the newest program to share or publish:
 
 - **LHA archive**: the program drawer, for a user with a hard disk. The user unpacks it and starts the program from Workbench. It is packed on the Amiga with the real LhA, and then checked. [Extra files for the disk](#special-cases) are not in it, because that hard disk has Workbench already.
 - **Floppy image (.adf)**: a floppy that starts the program. Only for programs that fit on one floppy of 880 KB. If it does not fit, the message says how much room is needed.
-- **WHDLoad archive**: optional and experimental, for users who have WHDLoad. See [More about WHDLoad](#more-about-whdload).
+- **WHDLoad archive**: optional, for users who have WHDLoad. See [More about WHDLoad](#more-about-whdload).
 
 Each one comes in `local\out\release\`, in its own folder with the date and time.
 
@@ -362,7 +362,7 @@ WHDLoad is a program that many Amiga users have on their hard disk, to start gam
 
 **Make WHDLoad archive**, on the page Actions, makes a version of the program for these users. It is an `.lha` file that they unpack on their hard disk.
 
-**This is experimental.** Always test this version on a real Amiga before publishing it: start the program, save something, quit, and start it again.
+**Always test this version on a real Amiga before publishing it:** start the program, save something, quit, and start it again.
 
 **To go back to Workbench**, the program can end by itself (`End` in AMOS), or the user can press the Quit key of WHDLoad. That is F10, unless the user has chosen another key in the WHDLoad settings.
 
