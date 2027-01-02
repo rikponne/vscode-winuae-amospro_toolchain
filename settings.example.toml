@@ -16,7 +16,7 @@ machine = 'Development'                     # one of the profiles; choose a fast
 disk = 'C:\Amiga\AMOS_development.hdf'      # Workbench with AMOS Professional: a hard disk file, or a folder
 system = 'DH1:'                             # only another name if the disk file has its own partition table (RDB)
 amos = 'SYS:Programs/AMOS_Pro'              # where AMOS Professional is on that disk (an Amiga path)
-keep_open = true                            # leave the compile machine open for the next build
+keep_open = false                           # true: leave WinUAE open after compiling, for the next time
 timeout = 180                               # seconds
 
 [test]

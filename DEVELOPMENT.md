@@ -10,7 +10,7 @@ For anyone who wants to change the toolchain. How to use it is in [MANUAL.md](MA
 - **Two settings files**: `settings.toml` for the PC, and `local\project_settings.toml` for each project. `ON_PC` in `settings_text.py` says what belongs to the PC.
 - **Always on copies.** The disks of the user, the program drawer and the WinUAE configurations are never changed.
 - **A hardware profile is only the name of a WinUAE configuration.** CPU, ROM, RAM and drives are chosen in WinUAE, not here.
-- **Two WinUAEs**: one fast machine for the compiler and the AMOS editor, which stays open, and one for a Run or a Test.
+- **Two WinUAEs**: one fast machine for the compiler and the AMOS editor, and one for a Run or a Test. The first one closes when the work is done, unless `keep_open` is on or AMOS is open in it (`close_when_ready`).
 - **The program drawer is the starting point**: the drawer that a user of the program gets. Every disk image and archive is made from it.
 - **A Run is for a person**: WinUAE comes to the front and takes the mouse. **A Test plays by itself** in the background.
 - **Floppies only for programs on one floppy.** More floppies, packing files and special boot code are left to a script of the developer.
@@ -23,7 +23,7 @@ For anyone who wants to change the toolchain. How to use it is in [MANUAL.md](MA
 - WinUAE starts in the background and stays muted, also when it becomes active right after that. `wake_sound` goes to the taskbar and back, and then there is sound.
 - Windows 11 slows a minimized WinUAE down to about 68%. `full_speed` switches that off for that one WinUAE.
 - In standby WinUAE makes no pictures. `stay_awake` keeps the PC awake during a Test, but not when it is locked. Then missing pictures give "Look" and not "Failed".
-- Only one compile WinUAE stays open: compiling closes those of other projects. Each command locks one byte of `compile_machine.lock` until it ends, so a machine in use is left alone, and so is one with AMOS open in it.
+- Only one compile WinUAE is open: compiling closes those of other projects. Each command locks one byte of `compile_machine.lock` until it ends, so a machine in use is left alone, and so is one with AMOS open in it.
 
 **AMOS**
 
@@ -32,6 +32,8 @@ For anyone who wants to change the toolchain. How to use it is in [MANUAL.md](MA
 - AMOS started with a file name leaves almost no room for text in the editor. So the scripts start it empty, and load the program with Right Amiga + L.
 - `amos_screen.py` reads messages from the screen of AMOS, with the font from the user's own Kickstart ROM. "No errors" is only there for 1.4 seconds. The start screen shows the registration, so pictures that are made only to read are deleted at once.
 - In the editor, `Data` must come directly after its label, and a large program can need a higher `Set Buffer`. Both are only changed in the copy for the editor.
+- F2 can store a keyword in another way: `Colour` after `=` changes from 0D1C to 0D2C. The text then has another space, so `merge` compares lines without the spaces that AMOS chooses (`without_spaces`).
+- An empty screen can be a running program or the direct mode. So after F1 an error only disappears when AMOS shows "End of program". The page and the extension look for the line `AMOS: no errors`, and keep only the last error of AMOS.
 - AMOS reports "Overflow" where a compiled program goes on. A program that holds the blitter (`OwnBlitter`) at that moment freezes in the editor.
 
 **Starting on the Amiga**

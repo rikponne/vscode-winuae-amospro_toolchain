@@ -490,6 +490,19 @@ def close_compile_machine(settings, own=False):
     empty(folder)
 
 
+def close_when_ready(settings):
+    """Close the compile machine after the work, unless the user keeps it open. Not when another command uses it or AMOS is open in it."""
+    if settings.compile.get('keep_open', False) or not settings.compiler_running.exists():
+        return
+    if settings.compiler_use:
+        settings.compiler_use.close()
+        settings.compiler_use = None
+    tool = settings.results / 'compile_machine' / 'tool'
+    with winuae.when_free(settings.compiler_lock) as free:
+        if free and ((tool / 'closed').exists() or not (tool / 'editor').exists()):
+            close_compile_machine(settings)
+
+
 def close_other_compile_machines(settings):
     """Close the ones of other projects: together they make the PC slow. Not when a command uses it or AMOS is open in it."""
     for folder in projects.known():
@@ -572,6 +585,17 @@ def fingerprint(settings, lines):
 
 
 def build(settings, install=False):
+    try:
+        compile_program(settings)
+    finally:
+        close_when_ready(settings)
+    if install:
+        for place in settings.install_to:
+            shutil.copyfile(settings.built, place)
+            print(f'Installed: {settings.shown(place)}')
+
+
+def compile_program(settings):
     lines, _ = read_source(settings.source)
     machine = compile_machine(settings)
     print(f'Compiling {settings.shown(settings.source)} ...', flush=True)
@@ -588,12 +612,6 @@ def build(settings, install=False):
     settings.compiled_from.parent.mkdir(parents=True, exist_ok=True)
     settings.compiled_from.write_text(json.dumps(info))
     print(f'OK: {settings.shown(settings.built)}, {info["bytes"]} bytes, {time.time() - began:.0f} seconds')
-    if not settings.compile.get('keep_open', True):
-        close_compile_machine(settings)
-    if install:
-        for place in settings.install_to:
-            shutil.copyfile(program if program.exists() else settings.built, place)
-            print(f'Installed: {settings.shown(place)}')
 
 
 def build_if_needed(settings):
@@ -601,7 +619,7 @@ def build_if_needed(settings):
     lines, _ = read_source(settings.source)
     if settings.built.exists() and info.exists() \
             and json.loads(info.read_text())['source'] == fingerprint(settings, lines):
-        print('The program is up to date')
+        print('Your source has not changed, so it was not compiled again')
     else:
         build(settings)
 
@@ -829,6 +847,13 @@ def release(settings, kind):
 
 def make_lha(settings, folder, end='.lha'):
     """Pack a folder with LhA on the Amiga. Then unpack the archive there, and compare all files."""
+    try:
+        pack(settings, folder, end)
+    finally:
+        close_when_ready(settings)
+
+
+def pack(settings, folder, end):
     machine, own = compile_machine(settings), HERE / 'lha.run'
     work = machine.folder / 'tool' / 'work'
     names = ' '.join(f'"{f.name}"' for f in sorted(folder.iterdir()))
@@ -856,8 +881,6 @@ def make_lha(settings, folder, end='.lha'):
     archive = release_name(settings, end)
     shutil.copyfile(made, archive)
     print(f'LHA archive: {archive}\nIt has {len(files)} files, {archive.stat().st_size // 1024} KB. It was unpacked again on the Amiga, and all files are the same')
-    if not settings.compile.get('keep_open', True):
-        close_compile_machine(settings)
 
 
 # --- A Workbench disk for tests ----------------------------------------------------------
@@ -1473,11 +1496,14 @@ def for_editor(settings, lines):
             for line in lines]
 
 
+ENDED = 'End of program', 'Program interrupted'    # what AMOS says when a program has ended without an error
+
+
 class Editor:
     """The AMOS editor in the compile machine. It looks at the screen instead of guessing how long AMOS needs."""
 
     def __init__(self, settings, machine):
-        self.settings, self.machine, self.last = settings, machine, None
+        self.settings, self.machine, self.last, self.said_good = settings, machine, None, False
         self.font = amos_screen.letters(settings.kickstart(settings.compile['machine']))
 
     def look(self):
@@ -1527,7 +1553,7 @@ class Editor:
         """Press the keys and look for a message: red in the header (after F1 or F2) or a box at the bottom.
 
         AMOS shows a message in the header for only 1.4 seconds. So the Amiga takes a few pictures in a row.
-        Show a new error. Return "error", "good" (AMOS said: No errors), "testing", "editor" or "running".
+        Show a new error. Return "error", "good" (AMOS said: No errors), "testing", "ended", "editor" or "running".
         """
         folder = self.machine.folder
         before = set(folder.glob('*.png'))
@@ -1546,9 +1572,13 @@ class Editor:
         finally:
             for f in shots:
                 f.unlink()
+        said, self.said_good = self.said_good, False
         for text in messages:
             if amos_screen.same(text, 'No errors'):
                 self.last = None
+                if not said:                       # the page and VS Code then forget the last error
+                    print('AMOS: no errors', flush=True)
+                self.said_good = True
                 return 'good'
             if amos_screen.same(text, 'Testing'):
                 return 'testing'
@@ -1557,10 +1587,11 @@ class Editor:
                 place = amos_screen.header(screen) or amos_screen.header(
                     self.wait_for('the header of the editor', amos_screen.header))
                 found = place[0], text
+        ended = found and found[1] in ENDED        # AMOS tested it before it ran
         if found and found != self.last:
-            self.error(*found)
+            print('AMOS: no errors. The program has ended', flush=True) if ended else self.error(*found)
         self.last = found
-        return 'error' if found else 'editor' if amos_screen.header(screen) else 'running'
+        return 'ended' if ended else 'error' if found else 'editor' if amos_screen.header(screen) else 'running'
 
     def validate(self, limit):
         """Press F2 (Test) and wait for the answer of AMOS. Return True if there was an error."""
@@ -1790,7 +1821,7 @@ def main():
         command.add_argument('--machine')
     commands.add_parser('send').add_argument('steps', nargs='+')
     commands.add_parser('stop')
-    commands.add_parser('close')
+    commands.add_parser('close').add_argument('--unused', action='store_true')
     commands.add_parser('vscode')
     commands.add_parser('extension').add_argument('--install', action='store_true')
     commands.add_parser('indent')
@@ -1843,6 +1874,8 @@ def main():
             do_steps(settings, machine, choice.steps)
         elif choice.command == 'stop':
             stop_playing(settings)
+        elif choice.command == 'close' and choice.unused:
+            close_when_ready(settings)
         elif choice.command == 'close':
             close_compile_machine(settings)
             print('The WinUAE of the compiler is closed')
@@ -1851,7 +1884,10 @@ def main():
         elif choice.command == 'indent':
             indent(settings)
         elif choice.command == 'edit':
-            edit(settings, choice.run, choice.steps, choice.validate)
+            try:
+                edit(settings, choice.run, choice.steps, choice.validate)
+            finally:
+                close_when_ready(settings)
     except (Problem, WinuaeError, projects.NoProject, update.NoUpdate, amos_text.Unreadable, amos_screen.Unreadable) as e:
         sys.exit(str(e))
     except KeyboardInterrupt:

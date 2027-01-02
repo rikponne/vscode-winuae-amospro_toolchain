@@ -104,10 +104,14 @@ dialog::backdrop { background: #0008 }
     </section>
     <section class="actions" id="box-compile"><h2>Compile and edit</h2>
         <div class="action"><button class="main" data-start="build">Compile</button><small>Checks your source and makes the program, in <span id="compiled"></span>. Not needed before Run or a Test: they compile by themselves.</small></div>
-        <div class="action"><button class="main" data-start="edit">Open in AMOS</button><small>Opens your program in the AMOS editor. F2 checks it and F1 runs it; an error also shows here. What you save in AMOS goes back into your source file (.asc) on the PC. Quit AMOS when you are done.</small></div>
-        <div class="job" id="job-edit" hidden><div class="row"><b class="title"></b><span class="state"></span><button class="stop">Close AMOS</button></div><pre></pre></div>
+        <div class="action"><button class="main" data-start="edit">Open in AMOS</button><small>Opens your program in the AMOS editor. What you save there goes back into your source file (.asc) on the PC. The keys for that appear here when AMOS is open.</small></div>
+        <div class="job" id="job-edit" hidden><div class="row"><b class="title"></b><span class="state"></span><button class="stop">Close AMOS</button></div>
+          <div id="amos-keys" hidden><p>After editing in AMOS:</p>
+            <ol><li><b>Right Amiga + S</b>: save, and send your changes to VS Code</li><li><b>F2</b>: check what you saved. Errors show here and in VS Code</li></ol>
+            <p><b>F1</b>: run the program<br><b>Quit AMOS</b> when you are done</p>
+            <p>Last check: <b id="last-check"></b></p></div><pre></pre></div>
         <div class="action"><button class="main" data-start="indent">Fix indentation</button><small>Indents your source file (.asc) by the rules of AMOS, like Indent (F3) in its editor. Only the spaces in front of the lines change.</small></div>
-        <div class="action" id="compiler-open" hidden><button data-start="close">Close WinUAE</button><small>Compile and Open in AMOS share one WinUAE. It stays open, so that you don't have to wait for the Amiga to start each time. A Test or Run has its own.</small></div>
+        <div class="action" id="compiler-open" hidden><button data-start="close">Close WinUAE</button><small>Compile and Open in AMOS share one WinUAE. It stays open for the next time if you chose that under Settings, Compiler and editor. A Test or Run has its own.</small></div>
         <p class="soft on" id="compiler-about">Compile and Open in AMOS run on <span class="compiler"></span></p>
     </section>
     <section id="tests-section"><h2>Tests</h2>
@@ -288,7 +292,7 @@ function draw() {
   for (const e of document.querySelectorAll('.compiler')) e.textContent = s.compile_machine ? `${s.compile_machine}: ${inWords(s.compile_about)}` : ''
   $('compiler-about').hidden = !s.compile_machine
   $('compiled').textContent = s.compiled || ''; $('images').textContent = s.images || ''; for (const e of document.querySelectorAll('.releases')) e.textContent = s.releases || ''
-  $('compiler-open').hidden = !s.compiler_open
+  $('compiler-open').hidden = !s.compiler_open || main || busy('edit')
   $('stop').hidden = $('playing').hidden = $('playing-text').hidden = !playing
   if (playing) {
     $('stop').disabled = $('shot').disabled = $('video').disabled = main
@@ -333,15 +337,23 @@ const inWords = about => about?.details.map(([page, words]) => page === 'Floppy 
 function drawJob(place, job) {
   const box = $('job-' + place)
   if (!job) return
-  box.hidden = false
-  if (place === 'main') {                          // the messages come in the box of the button
-    const home = $('box-' + job.box)
-    if (home && box.parentElement !== home) home.append(box)
+  box.hidden = place === 'edit' && job.code !== null && state.jobs.main?.number > job.number     // AMOS is closed and something else was started
+  if (place === 'main') {                          // the messages come under the button
+    const home = $('box-' + job.box), action = home?.querySelector(`[data-start="${job.name}"]`)?.closest('.action')
+    if (action) { if (action.nextElementSibling !== box) action.after(box) } else if (home && box.parentElement !== home) home.append(box)
     const made = job.code === 0 && { 'Compile': 'compiled', 'Make hard disk image': 'images', 'Make memory card image': 'images', 'Make LHA archive': 'releases', 'Make WHDLoad archive': 'releases', 'Make floppy image': 'releases' }[job.title]
     $('folder').hidden = !made; $('folder').onclick = () => act('folder', { name: made })
   }
   const label = box.querySelector('.state'), pre = box.querySelector('pre'), stop = box.querySelector('.stop'), going = job.code === null
   box.querySelector('.title').textContent = job.title
+  if (place === 'edit') {
+    const open = going && job.lines.includes('The program is open in the AMOS editor.'), check = $('last-check')
+    $('amos-keys').hidden = !open
+    if (open) box.querySelector('.title').textContent = 'AMOS is open'
+    const last = job.lines.findLast(line => line.startsWith('AMOS: no errors') || / \(AMOS\)$/.test(line)), error = /:(\d+): error: (.+) \(AMOS\)$/.exec(last)
+    check.className = error ? 'bad' : last ? 'good' : 'soft'
+    check.textContent = error ? `Error in line ${error[1]}: ${error[2]}` : last ? 'no errors' : 'not yet'
+  }
   label.className = 'state ' + (going ? 'soft' : job.stopped ? 'look' : job.code ? 'bad' : 'good')
   label.textContent = going ? `Busy, ${job.seconds} s` : job.stopped ? (place === 'edit' ? 'Closed' : 'Broken off') : job.code ? 'Failed' : `Ready, ${job.seconds} s`
   stop.hidden = !going || job.box === 'update'; stop.disabled = job.stopped; stop.onclick = async () => {

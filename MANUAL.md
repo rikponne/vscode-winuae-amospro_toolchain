@@ -185,14 +185,20 @@ Makes the program from the source. If there is a mistake in the source, the mess
 
 This button is not needed before a Run or a Test: these compile by themselves. The program comes in `local\out\compiled_program\`.
 
-The compiler runs on an Amiga, so a WinUAE window opens. It stays open, to make the next time faster. It may be minimised or closed. If AMOS is open in it, save there first.
+The compiler runs on an Amiga, so a WinUAE window opens. It closes when the program is ready. To keep it open for the next time, tick "Keep WinUAE open after compiling or editing" under Settings, Compiler and editor. That saves a few seconds each time. When AMOS is open, it is compiled in the same WinUAE, and that one stays open.
 
 ## Edit in AMOS
 
 **Open in AMOS** opens the program in the AMOS Professional editor, with its files.
 
-- **Save with Right Amiga + S.** The changed lines go into the source on the PC. All other lines stay as they were.
-- **F2 checks the program and F1 runs it.** An error also shows on the control page, with its line. Save first if lines were added or removed, or the line numbers differ.
+After editing in AMOS:
+
+1. **Right Amiga + S** saves. The changed lines go into the source on the PC. All other lines stay as they were.
+2. **F2** checks the program. An error also shows on the control page and in VS Code, with its line. If you press F2 before you save, the line can be wrong. After "No errors" the last error disappears.
+
+Also:
+
+- **F1 runs the program.** When it has ended without an error, the last error disappears too.
 - **The source can be changed on the PC at the same time.** If the same place was changed on both sides, the source is left alone, and the version from AMOS is saved next to it as `….from_amos.asc`.
 - **Quit AMOS when done.**
 

@@ -7,6 +7,7 @@ https://github.com/kyz/amostools
 """
 import difflib
 import math
+import re
 import struct
 from pathlib import Path
 
@@ -196,6 +197,16 @@ def to_lines(program, tokens):
     return lines
 
 
+def without_spaces(line):
+    """The same line without the spaces that AMOS chooses itself. Those in front, in texts and in comments stay.
+
+    A test in AMOS (F2) can store the same keyword in another way, and then it has another space next to it.
+    """
+    text = line.lstrip(' ')
+    parts = re.split(r"""("[^"]*"?|'.*|\bRem\b.*)""", text)
+    return line[:len(line) - len(text)] + ''.join(p if at % 2 else p.replace(' ', '') for at, p in enumerate(parts))
+
+
 def merge(sent, before, after, now):
     """Put the edits made in AMOS into the source text.
 
@@ -212,7 +223,7 @@ def merge(sent, before, after, now):
     # Where the lines that were sent are now, after changes in VS Code.
     here = [c for c in difflib.SequenceMatcher(None, sent, now, False).get_opcodes() if c[0] != 'equal']
     result, shift = list(now), 0
-    edits = [c for c in difflib.SequenceMatcher(None, before, after, False).get_opcodes() if c[0] != 'equal']
+    edits = [c for c in difflib.SequenceMatcher(None, [*map(without_spaces, before)], [*map(without_spaces, after)], False).get_opcodes() if c[0] != 'equal']
     for _, a1, a2, b1, b2 in edits:
         moved = 0
         for _, s1, s2, n1, n2 in here:

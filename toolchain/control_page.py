@@ -54,8 +54,9 @@ IDLE = 300                                         # without a page for 5 minute
 class Job:
     """One command that runs, with what it says."""
 
-    def __init__(self, number, title, box, command, first=None):
+    def __init__(self, number, title, box, command, first=None, name=None):
         self.number, self.title, self.box, self.lines, self.code, self.stopped = number, title, box, [first] * bool(first), None, False
+        self.name = name                           # of its button
         self.closing = False                       # broken off, but its machine is not closed yet
         self.start, self.end = time.time(), None
         self.process = subprocess.Popen(command, stdin=subprocess.DEVNULL,
@@ -72,7 +73,7 @@ class Job:
         self.code = code
 
     def about(self):
-        return {'number': self.number, 'title': self.title, 'box': self.box, 'lines': self.lines, 'code': None if self.closing else self.code,
+        return {'number': self.number, 'name': self.name, 'title': self.title, 'box': self.box, 'lines': self.lines, 'code': None if self.closing else self.code,
                 'stopped': self.stopped, 'seconds': round((self.end or time.time()) - self.start)}
 
 
@@ -235,7 +236,7 @@ class Control:
             if self.busy(place):
                 raise Wrong(f'"{self.jobs[place].title}" is still busy')
             self.number += 1
-            self.jobs[place] = Job(self.number, title, box, self.command(*choice), self.saved(settings, name, more))
+            self.jobs[place] = Job(self.number, title, box, self.command(*choice), self.saved(settings, name, more), name)
             return {'number': self.number}
 
     def update(self):
@@ -284,6 +285,8 @@ class Control:
             job.process.kill()
             job.process.wait()
         settings = self.settings()
+        if place == 'main':
+            subprocess.run(self.command('close', '--unused'), capture_output=True, creationflags=QUIET)
         if place == 'main' and settings.running.exists():
             time.sleep(0.5)
             job.lines.append('Broken off. Closing WinUAE ...')

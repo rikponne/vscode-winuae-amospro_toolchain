@@ -163,6 +163,7 @@ function findErrors(state) {
     const found = new Map()
     for (const line of job.lines) {
       const error = /^(.+?\.asc):(\d+): error: (.+)$/i.exec(line)
+      if (line.startsWith('AMOS: no errors') || error?.[3].endsWith('(AMOS)')) found.clear()     // AMOS shows one at a time
       if (!error) continue
       const file = path.resolve(state.folder, error[1]), at = Math.max(0, error[2] - 1)
       found.set(file, [...found.get(file) || [], Object.assign(new vscode.Diagnostic(new vscode.Range(at, 0, at, 1000), error[3]), { source: 'AMOS' })])

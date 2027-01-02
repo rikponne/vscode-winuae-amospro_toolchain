@@ -51,8 +51,8 @@ PAGES = {
     'Compiler and editor': [
         ALL,
         ('compile', 'machine', 'Hardware profile to compile and edit on', 'profile', '', 'Choose a fast one with a lot of memory.'),
-        ('compile', 'keep_open', 'Keep WinUAE open after compiling or editing', 'yes', True,
-         'The next compile then starts sooner, because the Amiga is already on. You may minimise the window or close it yourself.'),
+        ('compile', 'keep_open', 'Keep WinUAE open after compiling or editing', 'yes', False,
+         'The next compile then starts a few seconds sooner, because the Amiga is already on. Without this, WinUAE closes when the work is done.'),
         MORE,
         ('compile', 'timeout', 'Give up after (seconds)', 'number', 180,
          'If compiling takes longer than this, the toolchain stops waiting and tells you.'),
