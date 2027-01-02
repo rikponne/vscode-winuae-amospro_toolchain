@@ -13,7 +13,7 @@ import projects
 import settings_text
 
 TITLE = 'Editing in AMOS'
-TEXT = ('1. Amiga + S: save, and send your changes to the source in your Windows editor\n\n'
+TEXT = ('1. Amiga+S: save, and send your changes to the source in your Windows editor\n\n'
         '2. Wait a second, then F2: check for errors')
 AGAIN = "Don't show this again"
 CREATED, TIMER, CLICK = 0, 4, 0x466                # what Windows tells, and the message to press a button
