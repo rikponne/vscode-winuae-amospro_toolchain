@@ -39,6 +39,8 @@ For anyone who wants to change the toolchain. How to use it is in [MANUAL.md](MA
 - Kickstart 1.3 has no `CD` in its Shell, so a disk image gets a small one (`cd.s`).
 - `Execute` of Workbench 2.04 loses its place in the script that called it. The start-up script of the compiler uses `Run` for each job.
 - A Workbench Test uses ARexx on Workbench 3.2, 3.5 and 3.9 to open the icon. On 2.0 to 3.1 it starts the program from `WBStartup`, with the tool type `DONOTWAIT`.
+- The disk of a Workbench Test or WHDLoad Test is only saved (`workbench_disk`) when "Use another disk" is ticked. Without it the test follows the Workbench and AMOS disk of the PC, so the project also works on another PC.
+- Such a test without steps, and without `video_to`, is refused before anything starts (`check_length`): it would end before Workbench is there.
 - An `.hdf` has no partition table, so WinUAE can choose the drive name and which disk starts. A memory card image has one (RDB), because a real Amiga needs it.
 - A second floppy drive costs about 19 KB of Chip RAM. A program that uses all memory can stop because of it.
 

@@ -309,8 +309,8 @@ A project from another PC can ask for a hardware profile that is not there. The 
 
 Starts Workbench from a temporary copy, and opens the icon of the program, as a user would. The program can behave differently here, because Workbench is still running and takes memory.
 
-- **Workbench needs time to start**, so let the steps wait longer than in a Quick Test.
-- **The disk** is normally the Workbench and AMOS disk. Its Workbench must fit the Kickstart of the hardware profile. A Test can use another Workbench disk, for example for an Amiga with an older Kickstart.
+- **Workbench needs time to start**, so let the steps wait longer than in a Quick Test. Without steps, or a time at "Video to", the Test does not start.
+- **The disk** is a copy of the Workbench and AMOS disk, so there is nothing to choose. Its Workbench must fit the Kickstart of the hardware profile. Tick "Use another disk" for another Workbench disk, for example for an Amiga with an older Kickstart.
 
 How the program is started depends on the version of Workbench:
 

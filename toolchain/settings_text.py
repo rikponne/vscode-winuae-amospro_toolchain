@@ -110,8 +110,10 @@ ABOUT = {
               'Only for programs on one floppy: changing floppies during a Test is not possible.'}
 FLOPPY = ('floppy', 'Floppy image (.adf)', 'file', '', 'With * in the name it takes the newest, such as  local\\out\\release\\*.adf')
 WORKBENCH = ('workbench_disk', 'Workbench disk', 'file or folder', '',
-             'A hard disk file, or a folder, with Workbench 2.0 or newer that fits the Kickstart of the hardware profile. Empty: your Workbench and AMOS disk. '
-             'Workbench needs time to start, so let the steps wait longer than in a Quick Test.')
+             'Choose a hard disk file, or a folder, with Workbench 2.0 or newer that fits the Kickstart of the hardware profile.')
+WORKBENCH_HELP = {'own': 'The Test uses a copy of your Workbench and AMOS disk.',      # shown when no other disk is chosen
+                  'whdload': 'WHDLoad and its Kickstart 3.1 files must be installed on it.',
+                  'time': 'Workbench needs time to start, so let the steps wait longer than in a Quick Test.'}
 ONE_TEST = [('machines', 'Run on', 'machines', [], 'Select more than one to test on all of them, one after the other, with one report.'),
             ('steps', 'Steps', 'steps', [], 'One on each line, from top to bottom.'),
             ('screenshots_every', 'Screenshot every (seconds)', 'seconds', None, 'Apart from the steps. Such as 5 or 0.5. Empty: only where the steps say so.'),

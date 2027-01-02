@@ -344,7 +344,8 @@ class Control:
         pc = tomllib.loads(texts[0])
         return {'new': new, 'texts': texts, 'values': settings_text.sections(settings_text.together(pc, tomllib.loads(texts[1]))),
                 'pages': settings_text.PAGES, 'about': settings_text.ABOUT, 'more': settings_text.MORE,
-                'test': settings_text.ONE_TEST, 'floppy': settings_text.FLOPPY, 'workbench': settings_text.WORKBENCH, 'keys': winuae.NAMES,
+                'test': settings_text.ONE_TEST, 'floppy': settings_text.FLOPPY, 'workbench': settings_text.WORKBENCH,
+                'workbench_help': settings_text.WORKBENCH_HELP, 'keys': winuae.NAMES,
                 'folder': str(self.folder), 'partitions': self.partitions(pc.get('compile', {}).get('disk', '')),
                 'configurations': self.configurations(pc.get('winuae', {}).get('program', ''))}
 

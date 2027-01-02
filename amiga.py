@@ -315,6 +315,13 @@ def check_steps(test, steps):
         raise Problem('\n'.join(wrong))
 
 
+def check_length(settings, test):
+    """A test ends after its steps, or at the end of its video. Workbench has not started yet when it has neither."""
+    one = settings.tests[test]
+    if settings.workbench(test) and not one.get('floppy') and not one.get('steps') and one.get('video_to') is None:
+        raise Problem(f'test "{test}" has no steps, so it would stop before Workbench has started. Add a step, for example "wait 120"')
+
+
 def checked(folder, texts):
     """Check two texts with settings. Return (good, message)."""
     output = io.StringIO()
@@ -1339,6 +1346,7 @@ def test(settings, name, as_is, machine, repeat=1, keep_going=False, show=False)
     # Look if everything is right before anything starts.
     check_steps(name, settings.tests[name].get('steps', []))
     Camera(settings.tests[name])
+    check_length(settings, name)
     machines = [machine] if machine else settings.machines_of(name)
     for one in machines:
         settings.machine(one)

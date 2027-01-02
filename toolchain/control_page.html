@@ -70,7 +70,7 @@ pre button { font: inherit; padding: 0; border: 0; color: var(--bad); text-decor
 .field input:not([type=checkbox]), .field textarea { width: 100% } .field input.short { width: 110px }
 .field .row > select, .field .row > input:not([type=checkbox], .short) { flex: 1 1 170px; width: auto; min-width: 0 } .field button { white-space: nowrap }
 .field textarea { font: .9em/1.5 Consolas, monospace; resize: vertical }
-.field input[type=checkbox] { width: 14px; height: 14px; margin-top: 6px } .ticks input[type=checkbox] { margin: 0; vertical-align: -3px } .ticks { padding-top: 4px }
+.field input:disabled { opacity: .55 } .field input[type=checkbox] { width: 14px; height: 14px; margin-top: 6px } .ticks input[type=checkbox] { margin: 0; vertical-align: -3px } .ticks { padding-top: 4px }
 #bar { position: sticky; bottom: 0; background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 8px 12px }
 #settings-text { white-space: pre-line } #bar ul { margin: 6px 0 0; padding-left: 20px; max-height: 130px; overflow: auto; overflow-wrap: anywhere }
 dialog { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 4px; max-width: 400px; padding: 14px }
@@ -441,7 +441,7 @@ const say = (text, kind = '') => { $('settings-text').className = kind; $('setti
 
 async function load() {
   try { form = await ask('settings') } catch (e) { return say(e.message, 'bad') }
-  values = filled(form.values); unsaved = false
+  values = filled(form.values); unsaved = false; otherDisk.clear()
   page = page || Object.keys(form.pages)[0]
   say(form.new[0] ? 'The settings of this PC are examples. Fill in your own, then save.' : form.new[1] ? 'This project has no settings yet. Fill in "This project" on the page Paths, then save.' : ''); $('changes').replaceChildren()
   fields()
@@ -498,6 +498,25 @@ function field(section, [key, label, type, , help]) {
   }
   input.id = id
   return make('div', { className: 'field' }, make('label', { htmlFor: id, textContent: label }), make('div', { className: 'row' }, input, ...extra), text)
+}
+
+// The Workbench disk of a test: the Workbench and AMOS disk, unless the box is ticked
+const otherDisk = new Set()                        // the tests with a ticked box, also while no disk is chosen yet
+function diskField(section, kind) {
+  if (values[section].workbench_disk !== '') otherDisk.add(section)
+  const other = otherDisk.has(section), box = field(section, form.workbench), row = box.querySelector('.row'), { own, whdload, time } = form.workbench_help
+  if (!other) {
+    row.firstChild.value = String(values.compile.disk || '').split(/[\\/]/).pop() || 'Not chosen yet: see Paths'
+    row.firstChild.title = values.compile.disk || ''
+    for (const one of row.children) one.disabled = true
+  }
+  const tick = make('input', { type: 'checkbox', checked: other, onchange: () => {
+    otherDisk[tick.checked ? 'add' : 'delete'](section); values[section].workbench_disk = ''; edited(); fields()
+  } })
+  const text = box.lastChild
+  text.textContent = [other ? text.textContent : own, kind === 'whdload' && whdload, time].filter(Boolean).join(' ')
+  text.prepend(make('label', { className: 'ticks', style: 'display:block' }, tick, ' Use another disk'))
+  return box
 }
 
 // Hardware profiles: everything that was saved in WinUAE, and those that were chosen but are not there any more
@@ -590,7 +609,7 @@ function testList(kind) {
     const title = make('input', { type: 'text', value: n, spellcheck: false, id: 'test-name', onchange: () => rename(n, title.value.trim()) })
     return [row, make('div', { className: 'open', id: 'open-test' },
       make('div', { className: 'field' }, make('label', { htmlFor: 'test-name', textContent: 'Name' }), make('div', { className: 'row' }, title)),
-      ...(kind === 'quick' ? [] : [field('tests.' + n, kind === 'floppy' ? form.floppy : form.workbench)]), ...form.test.map(f => field('tests.' + n, f)))]
+      ...(kind === 'quick' ? [] : [kind === 'floppy' ? field('tests.' + n, form.floppy) : diskField('tests.' + n, kind)]), ...form.test.map(f => field('tests.' + n, f)))]
   })
   return [make('div', { className: 'list tight' }, ...rows), make('div', { className: 'row', style: 'margin-top:12px' }, make('button', { textContent: `Add a ${what}`, onclick: () => {
     const test = kind === 'floppy' ? { floppy: '' } : kind !== 'quick' ? { start: kind, workbench_disk: '' } : {}
@@ -602,6 +621,7 @@ function rename(old, next) {
   const text = !/^[A-Za-z0-9_-]+$/.test(next) ? 'Use only letters, digits, - and _ in a name.' : next !== old && `tests.${next}` in values ? `There is already one named "${next}".` : ''
   if (!text && next !== old) {
     values = Object.fromEntries(Object.entries(values).map(([k, v]) => [k === `tests.${old}` ? `tests.${next}` : k, v]))
+    if (otherDisk.delete(`tests.${old}`)) otherDisk.add(`tests.${next}`)
     openTest = next; edited()
   }
   fields(); if (text) say(text, 'bad')
