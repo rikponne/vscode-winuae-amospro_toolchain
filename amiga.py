@@ -57,6 +57,7 @@ import amos_indent
 import amos_screen
 import amos_text
 import dos_screen
+import keys_message
 import projects
 import results_page
 import settings_text
@@ -1669,6 +1670,8 @@ def edit(settings, run_it, steps, check_it=False):
     if (tool / 'editor').exists() and not (tool / 'closed').exists():
         raise Problem('the AMOS editor is already open: quit AMOS first, or use  amiga.py close')
     print('Opening the AMOS editor ...', flush=True)
+    if not (steps or check_it) and settings.compile.get('show_keys', True):
+        keys_message.start(os.getpid())            # only when a person is going to edit
     run_job(settings, machine, [
         'C:MakeDir Tool:amos',
         f'C:Copy {amos}/APSystem/#?.Lib Tool:amos QUIET',

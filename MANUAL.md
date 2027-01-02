@@ -196,6 +196,8 @@ After editing in AMOS:
 1. **Amiga + S** (left or right) saves. The changed lines go into the source on the PC. All other lines stay as they were.
 2. **F2** checks the program. Wait a second after saving, or AMOS can miss it. An error also shows on the control page and in VS Code, with its line. If you press F2 before you save, the line can be wrong. After "No errors" the last error disappears.
 
+A small Windows message with these keys appears when AMOS opens. Tick "Don't show this again" if you know them. It can be switched on again under Settings, Compiler and editor.
+
 Also:
 
 - **F1 runs the program.** When it has ended without an error, the last error disappears too.

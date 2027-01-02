@@ -17,6 +17,7 @@ disk = 'C:\Amiga\AMOS_development.hdf'      # Workbench with AMOS Professional: 
 system = 'DH1:'                             # only another name if the disk file has its own partition table (RDB)
 amos = 'SYS:Programs/AMOS_Pro'              # where AMOS Professional is on that disk (an Amiga path)
 keep_open = false                           # true: leave WinUAE open after compiling, for the next time
+show_keys = true                            # a Windows message with the keys when AMOS opens
 timeout = 180                               # seconds
 
 [test]

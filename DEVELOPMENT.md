@@ -89,6 +89,7 @@ For anyone who wants to change the toolchain. How to use it is in [MANUAL.md](MA
 | `settings_text.py` | Which settings there are, and changing them in the files |
 | `update.py` | Looks for a newer version and puts it in place |
 | `winuae.py` | Starts WinUAE, presses keys, takes pictures |
+| `keys_message.py` | The Windows message with the keys when AMOS opens |
 | `results_page.py` | The report of a Run or a Test |
 | `workbench.py` | Starts a program from Workbench: the scripts for that, the standard icons, and reading versions, partitions and icons |
 | `whdload.py` | Makes the WHDLoad version: the scripts, the icon and the wrapper |
