@@ -118,9 +118,10 @@ In WinUAE 6.1.0 on one PC with Windows 11, with a large game and with small prog
 
 On a real Amiga (A500 with ACA500plus): the LHA archive on Workbench 3.2, and the WHDLoad archive with the large game.
 
+The update button, from 0.8.0 to 0.9.0 with the real GitHub: inside VS Code in a folder made with Git, and in a browser with the ZIP.
+
 ## Not tested yet
 
-- the update button with the real GitHub and inside VS Code; only with an imitation of both;
 - the set-up on another PC;
 - starting a program from the standard icon on Workbench 1.3;
 - starting a WHDLoad version from AGS, and one with `extra_files`;
