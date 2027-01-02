@@ -39,12 +39,14 @@ import importlib
 import io
 import json
 import os
+import queue
 import re
 import shutil
 import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import tomllib
 import zipfile
@@ -1504,6 +1506,8 @@ class Editor:
 
     def __init__(self, settings, machine):
         self.settings, self.machine, self.last, self.said_good = settings, machine, None, False
+        self.message, self.state = None, 'editor'  # a message that still needs its line; what was on the last pictures
+        self.seen = []                             # pictures to delete
         self.font = amos_screen.letters(settings.kickstart(settings.compile['machine']))
 
     def look(self):
@@ -1552,30 +1556,67 @@ class Editor:
     def check(self, *keys, pictures=2):
         """Press the keys and look for a message: red in the header (after F1 or F2) or a box at the bottom.
 
-        AMOS shows a message in the header for only 1.4 seconds. So the Amiga takes a few pictures in a row.
         Show a new error. Return "error", "good" (AMOS said: No errors), "testing", "ended", "editor" or "running".
         """
-        folder = self.machine.folder
-        before = set(folder.glob('*.png'))
+        try:
+            return self.judge(self.take(*keys, pictures=pictures))
+        finally:
+            self.clean()
+
+    def pictures(self):
+        """The pictures that are there now. With their time, because WinUAE uses a name again."""
+        found = set()
+        for f in self.machine.folder.glob('*.png'):
+            with contextlib.suppress(OSError):     # just deleted
+                found.add((f.stat().st_mtime_ns, f))
+        return found
+
+    def clean(self):
+        """Delete the pictures that were looked at. Not while the Amiga takes others: WinUAE uses the names again."""
+        while self.seen:
+            self.seen.pop().unlink(missing_ok=True)
+
+    def take(self, *keys, pictures=2):
+        """Let the Amiga take a few pictures in a row: AMOS shows a message in the header for only 1.4 seconds."""
+        before = self.pictures()
         shot = ['Tool:uaecmd SPC_SCREENSHOT 1', 'Tool:uaecmd SPC_SCREENSHOT 0', 'Tool:pause']
         self.machine.job([*sum(winuae.key_lines(*keys), []), *shot * pictures], 60)
-        time.sleep(0.3)                            # the last picture has to be complete
-        shots = sorted(set(folder.glob('*.png')) - before, key=lambda f: f.stat().st_mtime)
+        return [f for _, f in sorted(self.pictures() - before)]
+
+    def film(self, pictures, stop):
+        """Take pictures all the time, next to the other work, or a message is gone. Not when a program runs: that costs it time."""
+        while not stop.is_set():
+            try:
+                self.clean()
+                pictures.put(self.take(pictures=1 if self.state == 'running' else 5))
+                stop.wait(3 if self.state == 'running' else 0.15)     # "only_one" looks each 0.1 second: a compile gets its turn
+            except (WinuaeError, OSError):
+                stop.wait(0.2)
+
+    def judge(self, shots):
+        """Look at pictures. They are deleted later. Returns the same as check."""
         try:
-            if not shots:
-                raise WinuaeError('WinUAE did not make a screenshot' + (': the PC is locked' if winuae.locked() else ''))
-            red = [f for f in shots if amos_screen.red_line(f)]
-            messages = [next((words.rstrip('.') for colour, words in amos_screen.read(f, self.font, hidden=True)
-                              if colour == 'white'), 'an error that I cannot read') for f in red[-1:]]
-            screen = amos_screen.read(shots[-1], self.font)
-            found = amos_screen.run_error(shots[-1], self.font, screen)
+            self.state = self.what_is_on(shots)
+            return self.state
         finally:
-            for f in shots:
-                f.unlink()
+            self.seen.extend(shots)
+
+    def what_is_on(self, shots):
+        time.sleep(0.3)                            # the last picture has to be complete
+        if not shots:
+            raise WinuaeError('WinUAE did not make a screenshot' + (': the PC is locked' if winuae.locked() else ''))
+        shots = [f for f in shots if f.exists()]   # one that was not complete yet can be in two series
+        if not shots:
+            return self.state
+        red = [f for f in shots if amos_screen.red_line(f)]
+        messages = [next((words.rstrip('.') for colour, words in amos_screen.read(f, self.font, hidden=True)
+                          if colour == 'white'), 'an error that I cannot read') for f in red[-1:]]
+        screen = amos_screen.read(shots[-1], self.font)
+        found = amos_screen.run_error(shots[-1], self.font, screen)
         said, self.said_good = self.said_good, False
         for text in messages:
             if amos_screen.same(text, 'No errors'):
-                self.last = None
+                self.last = self.message = None
                 if not said:                       # the page and VS Code then forget the last error
                     print('AMOS: no errors', flush=True)
                 self.said_good = True
@@ -1583,10 +1624,12 @@ class Editor:
             if amos_screen.same(text, 'Testing'):
                 return 'testing'
             if text not in ('Not done', 'Not found'):   # those are about the editor, not about the program
-                # When the message is gone, the header has the line number again.
-                place = amos_screen.header(screen) or amos_screen.header(
-                    self.wait_for('the header of the editor', amos_screen.header))
-                found = place[0], text
+                self.message = text
+        if self.message:                           # when the message is gone, the header has the line number again
+            place = amos_screen.header(screen)
+            if not place:
+                return 'testing'
+            found, self.message = (place[0], self.message), None
         ended = found and found[1] in ENDED        # AMOS tested it before it ran
         if found and found != self.last:
             print('AMOS: no errors. The program has ended', flush=True) if ended else self.error(*found)
@@ -1689,16 +1732,18 @@ def edit(settings, run_it, steps, check_it=False):
             raise Problem(f'FAILED: {" and ".join(wrong)}')
         return
     print('Save with Right Amiga + S to send your changes back. Quit AMOS when you are done.', flush=True)
-    state, wait = 'editor', 0
+    pictures, stop = queue.SimpleQueue(), threading.Event()
+    camera = threading.Thread(target=editor.film, args=(pictures, stop), daemon=True)
+    camera.start()
     while machine.alive() and not (tool / 'closed').exists():
         source.bring_back()
         logs.look()
-        # In the editor look all the time, or a message is gone. Not when a program runs: that costs it time.
-        if state != 'running' or time.time() > wait:
-            with contextlib.suppress(Problem, WinuaeError, OSError, amos_screen.Unreadable):
-                state = editor.check(pictures=1 if state == 'running' else 5)
-            wait = time.time() + 3
-        time.sleep(0.2)
+        with contextlib.suppress(queue.Empty, Problem, WinuaeError, OSError, amos_screen.Unreadable):
+            editor.judge(pictures.get(timeout=0.2))
+    stop.set()
+    camera.join(15)
+    with contextlib.suppress(OSError):
+        editor.clean()
     try:
         source.bring_back()
         logs.look()

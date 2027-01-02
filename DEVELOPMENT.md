@@ -30,7 +30,7 @@ For anyone who wants to change the toolchain. How to use it is in [MANUAL.md](MA
 - The command line compiler (`APCmp`) reads the `.asc` source itself. Its line numbers for a `.asc` are 1 too high; the scripts correct that.
 - With only `TOKEN`, `APCmp` makes the `.AMOS` program but does not test it. A `Next` without `For` comes through.
 - AMOS started with a file name leaves almost no room for text in the editor. So the scripts start it empty, and load the program with Right Amiga + L.
-- `amos_screen.py` reads messages from the screen of AMOS, with the font from the user's own Kickstart ROM. "No errors" is only there for 1.4 seconds. The start screen shows the registration, so pictures that are made only to read are deleted at once.
+- `amos_screen.py` reads messages from the screen of AMOS, with the font from the user's own Kickstart ROM. "No errors" is only there for 1.4 seconds, so while AMOS is open a thread (`film`) lets the Amiga take pictures all the time, and the rest of the work goes on next to it. The start screen shows the registration, so pictures that are made only to read are deleted at once.
 - In the editor, `Data` must come directly after its label, and a large program can need a higher `Set Buffer`. Both are only changed in the copy for the editor.
 - F2 can store a keyword in another way: `Colour` after `=` changes from 0D1C to 0D2C. The text then has another space, so `merge` compares lines without the spaces that AMOS chooses (`without_spaces`).
 - An empty screen can be a running program or the direct mode. So after F1 an error only disappears when AMOS shows "End of program". The page and the extension look for the line `AMOS: no errors`, and keep only the last error of AMOS.
