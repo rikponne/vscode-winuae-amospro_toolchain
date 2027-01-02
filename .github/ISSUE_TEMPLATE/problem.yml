@@ -34,7 +34,7 @@ body:
     attributes:
       label: Version of the toolchain
       description: 'On the control page under Settings, Updates. If the page does not open: in the file vscode_extension\package.json.'
-      placeholder: "0.8.0"
+      placeholder: "0.9.0"
     validations:
       required: true
   - type: input

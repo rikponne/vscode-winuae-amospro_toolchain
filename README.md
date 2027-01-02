@@ -36,7 +36,7 @@ All three do the same work with the same settings, and can be mixed.
 
 ## Limits
 
-- **This is a beta version** (0.8.0). So far it has only been used on one PC. What is tested and what is not is in [DEVELOPMENT.md](DEVELOPMENT.md).
+- **This is a beta version** (0.9.0). So far it has only been used on one PC. What is tested and what is not is in [DEVELOPMENT.md](DEVELOPMENT.md).
 - Making and testing floppies works only for programs on **one floppy**. Everything else also works for larger programs.
 - A **WHDLoad version** needs the names of all files that the program writes. [The manual](MANUAL.md#more-about-whdload) explains why. It is tested on one real Amiga, with one large game.
 

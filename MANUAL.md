@@ -38,7 +38,7 @@ A quick check: start this disk in WinUAE, and open and compile the program in AM
 
 ## 3. The toolchain
 
-1. Download `AMOS_toolchain_0.8.0.zip`, or the same file with a higher number, from the [newest release](https://github.com/rikponne/vscode-winuae-amospro_toolchain/releases) and unpack it in any place.
+1. Download `AMOS_toolchain_0.9.0.zip`, or the same file with a higher number, from the [newest release](https://github.com/rikponne/vscode-winuae-amospro_toolchain/releases) and unpack it in any place.
 2. Open a Command Prompt in that folder: open the folder in File Explorer, click in the address bar at the top (it shows the path of the folder), type `cmd` and press Enter. Then type `python -m pip install amitools` and press Enter.
 3. Only for VS Code: type `python amiga.py extension --install` in the same Command Prompt, and restart VS Code. Do this again if the toolchain folder is moved.
 4. Only if LhA is not in `C:` on the Workbench and AMOS disk yet: download [lha.run](https://aminet.net/package/util/arc/lha) from Aminet and put it in the toolchain folder. It is needed to make LHA and WHDLoad archives.
